@@ -92,6 +92,7 @@ namespace RSBot.Training
             Manager = new TrainingManager();
             Container.Lock = new object();
             Container.Bot = new Botbase();
+            TrainingBridgeIntegration.Register();
 
             //Bundles.Reload();
 

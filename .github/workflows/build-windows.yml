@@ -43,7 +43,7 @@ jobs:
       - name: Verify package contents
         shell: pwsh
         run: |
-          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots', 'OasisBot/Build/RSBot.Core.dll', 'OasisBot/Build/Data/Plugins/RSBot.General.dll')
+          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots', 'OasisBot/Build/RSBot.Core.dll', 'OasisBot/Build/Data/Plugins/RSBot.General.dll', 'OasisBot/Build/Data/Bots/RSBot.Training.dll')
           foreach ($path in $required) {
             if (-not (Test-Path $path)) { throw "Missing package component: $path" }
           }
@@ -53,14 +53,28 @@ jobs:
       - name: Prepare small General update
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force general-update/Data/Plugins | Out-Null
+          New-Item -ItemType Directory -Force general-update/Data/Plugins, general-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* general-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll general-update/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll general-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Bots/RSBot.Training.dll general-update/Data/Bots/ -Force
       - uses: actions/upload-artifact@v4
         with:
           name: OasisBot-General-Update
           path: general-update/
+          if-no-files-found: error
+      - name: Prepare small Training update
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force training-update/Data/Bots, training-update/Data/Plugins | Out-Null
+          Copy-Item manager-publish/* training-update/ -Recurse -Force
+          Copy-Item OasisBot/Build/RSBot.Core.dll training-update/ -Force
+          Copy-Item OasisBot/Build/Data/Bots/RSBot.Training.dll training-update/Data/Bots/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll training-update/Data/Plugins/ -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OasisBot-Training-Update
+          path: training-update/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:

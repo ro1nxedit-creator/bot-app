@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using RSBot.Core;
 using RSBot.Core.Objects;
+using RSBot.Core.Bridge;
 
 namespace RSBot.Training.Bundle.Avoidance;
 
@@ -51,19 +52,19 @@ internal class AvoidanceBundle : IBundle
     /// </summary>
     /// <param name="rarity">The rarity.</param>
     /// <returns></returns>
-    public bool AvoidMonster(MonsterRarity rarity) => AvoidanceList.Any(r => r == rarity || (rarity != 0 && (r & rarity) == rarity));
+    public bool AvoidMonster(MonsterRarity rarity) => AvoidanceList.Any(r => TrainingBridgeContract.MatchesMonster(r, rarity));
 
     /// <summary>
     ///     Prefers the monster.
     /// </summary>
     /// <param name="rarity">The rarity.</param>
     /// <returns></returns>
-    public bool PreferMonster(MonsterRarity rarity) => PreferanceList.Any(r => r == rarity || (rarity != 0 && (r & rarity) == rarity));
+    public bool PreferMonster(MonsterRarity rarity) => PreferanceList.Any(r => TrainingBridgeContract.MatchesMonster(r, rarity));
 
     /// <summary>
     ///     Use Berserk on monster.
     /// </summary>
     /// <param name="rarity">The rarity.</param>
     /// <returns></returns>
-    public bool UseBerserkOnMonster(MonsterRarity rarity) => BerserkerList.Any(r => r == rarity || (rarity != 0 && (r & rarity) == rarity));
+    public bool UseBerserkOnMonster(MonsterRarity rarity) => BerserkerList.Any(r => TrainingBridgeContract.MatchesMonster(r, rarity));
 }

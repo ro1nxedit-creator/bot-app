@@ -106,3 +106,20 @@
 3. تجربة Start/Kill client وclientless وdisconnect وgo clientless، بما في ذلك إلغاء التأكيد وفشل الاتصال.
 4. تجربة مسار عميل غير صالح، تغيير نوع العميل أثناء وجود شخصية، وإغلاق Manager أثناء تنفيذ أمر.
 5. التأكد من عدم ظهور أي كلمات مرور أو كابتشا في السجلات أو الحزم.
+
+## تحديث Training — bridge protocol v3
+
+- تمت إضافة صفحة Training كاملة في Manager: الإحداثيات ونصف القطر، التقاط الموضع الحالي، Walk around / Return to center، إدارة مناطق التدريب المحفوظة، مسار walkback والتصفح والتطبيق والمسح والتسجيل، وتحديث NavLink.
+- تم توصيل خيارات Buffs وMount وSpeed drug وReverse scroll، كل خيارات Berserk وحد 2–10، خيارات الاستهداف المتقدمة، وقائمة الوحوش الأصلية بعشرة صفوف مع Avoid / Prefer / Berserk / None.
+- التعديلات تُحفظ في `PlayerConfig.Profile.Training` و`PlayerConfig.Profile.Avoidance` الخاصة بالشخصية داخل البروفايل المحدد، ويُرفض الحفظ قبل تحميل كونفيج الشخصية. تم إصلاح تبديل إعدادي Attack weaker first وDon't follow mobs في الواجهة الأصلية.
+- أصبح البروتوكول في الإصدار `3`. يتطلب تحديث Manager مع `RSBot.Core.dll` و`Data/Bots/RSBot.Training.dll`؛ أضيفت حزمة `OasisBot-Training-Update`. لا تُحذف أو تُستبدل مجلدات `User/`.
+
+### اختبار Windows المطلوب لصفحة Training
+
+1. فتح حسابين وتغيير إعداد Training في أحدهما والتأكد من عدم تأثر الآخر، ثم إعادة فتح الشخصية والتحقق من الحفظ.
+2. تجربة Apply coordinates وUse current position وإضافة/اختيار/حذف منطقة، مع رفض نصف قطر أو منطقة غير صالحة.
+3. تجربة Browse/Apply/Clear/Record لملف walkback، وUpdate NavLink بحالة اتصال صحيحة وفاشلة.
+4. تجربة كل خيارات Berserk والتحقق من ظهورها في واجهة Training الأصلية بعد التبديل إليها.
+5. تغيير كل صف وحش إلى Avoid / Prefer / Berserk / None والتأكد من حفظه وإعادة تحميله.
+6. اختبار الكتابة والقوائم والتركيز والـ DPI أثناء التبديل بين حسابين وTraining وOriginal bot.
+7. التأكد من أن التسجيل يفتح Script Recorder للشخصية الصحيحة، وأن فشل تحميل كونفيج الشخصية يمنع الحفظ.

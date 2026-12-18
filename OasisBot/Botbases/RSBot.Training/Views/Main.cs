@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
 using RSBot.Core;
+using RSBot.Core.Bridge;
 using RSBot.Core.Event;
 using RSBot.Core.Objects;
 using RSBot.Training.Views.Dialogs;
@@ -31,6 +32,7 @@ public partial class Main : DoubleBufferedControl
         InitializeComponent();
         InitializeCustomComponents();
         SubscribeEvents();
+        TrainingBridge.RefreshView = RefreshFromBridge;
 
         lvAvoidance.Items[0].Tag = MonsterRarity.General;
         lvAvoidance.Items[1].Tag = MonsterRarity.Champion;
@@ -42,6 +44,22 @@ public partial class Main : DoubleBufferedControl
         lvAvoidance.Items[7].Tag = MonsterRarity.EliteStrong;
         lvAvoidance.Items[8].Tag = MonsterRarity.Elite;
         lvAvoidance.Items[9].Tag = MonsterRarity.Event;
+    }
+
+    private void RefreshFromBridge()
+    {
+        if (IsDisposed || Disposing)
+            return;
+        if (InvokeRequired)
+        {
+            BeginInvoke(new System.Action(RefreshFromBridge));
+            return;
+        }
+
+        _settingsLoaded = false;
+        LoadSettings();
+        OnLoadCharacter();
+        _settingsLoaded = true;
     }
 
     /// <summary>
@@ -64,10 +82,10 @@ public partial class Main : DoubleBufferedControl
             switch (checkbox.Name)
             {
                 case "checkBoxDontFollowMobs":
-                    checkbox.Checked = PlayerConfig.Profile.Training.AttackWeakerFirst;
+                    checkbox.Checked = PlayerConfig.Profile.Training.DontFollowMobs;
                     break;
                 case "checkAttackWeakerFirst":
-                    checkbox.Checked = PlayerConfig.Profile.Training.DontFollowMobs;
+                    checkbox.Checked = PlayerConfig.Profile.Training.AttackWeakerFirst;
                     break;
                 case "checkBoxDimensionPillar":
                     checkbox.Checked = PlayerConfig.Profile.Training.IgnoreDimensionPillar;
@@ -138,10 +156,10 @@ public partial class Main : DoubleBufferedControl
             switch (checkbox.Name)
             {
                 case "checkBoxDontFollowMobs":
-                    PlayerConfig.Profile.Training.AttackWeakerFirst = checkbox.Checked;
+                    PlayerConfig.Profile.Training.DontFollowMobs = checkbox.Checked;
                     break;
                 case "checkAttackWeakerFirst":
-                    PlayerConfig.Profile.Training.DontFollowMobs = checkbox.Checked;
+                    PlayerConfig.Profile.Training.AttackWeakerFirst = checkbox.Checked;
                     break;
                 case "checkBoxDimensionPillar":
                     PlayerConfig.Profile.Training.IgnoreDimensionPillar = checkbox.Checked;
@@ -252,7 +270,10 @@ public partial class Main : DoubleBufferedControl
         if (IsDisposed || Disposing)
             return;
 
-        var area = Kernel.Bot.Botbase.Area;
+        if (Kernel.Bot?.Botbase is not TrainingBase trainingBase)
+            return;
+
+        var area = trainingBase.Area;
 
         txtXCoord.Text = area.Position.X.ToString("0.0");
         txtYCoord.Text = area.Position.Y.ToString("0.0");
@@ -303,12 +324,15 @@ public partial class Main : DoubleBufferedControl
             p => p
         );
 
+        foreach (ListViewItem row in lvAvoidance.Items)
+            row.Group = lvAvoidance.Groups["grpNone"];
+
         foreach (var group in avoid.Union(prefer).Union(berserk))
         foreach (var item in group)
         {
             var listViewItem = lvAvoidance
                 .Items.Cast<ListViewItem>()
-                .FirstOrDefault(p => ((MonsterRarity)p.Tag & item) == item);
+                .FirstOrDefault(p => TrainingBridgeContract.MatchesStoredRarity((MonsterRarity)p.Tag, item));
             if (listViewItem == null)
                 continue;
 
@@ -507,12 +531,16 @@ public partial class Main : DoubleBufferedControl
         if (IsDisposed || Disposing)
             return;
 
-        var area = Kernel.Bot.Botbase.Area;
-        //Training Area
-        txtXCoord.Text = area.Position.X.ToString("0.0");
-        txtYCoord.Text = area.Position.Y.ToString("0.0");
-        txtRadius.Text = area.Radius.ToString();
-        txtRegion.Text = area.Position.Region.Id.ToString();
+        if (Kernel.Bot?.Botbase is TrainingBase trainingBase)
+        {
+            var area = trainingBase.Area;
+            //Training Area
+            txtXCoord.Text = area.Position.X.ToString("0.0");
+            txtYCoord.Text = area.Position.Y.ToString("0.0");
+            txtRadius.Text = area.Radius.ToString();
+            txtRegion.Text = area.Position.Region.Id.ToString();
+        }
+
         //Walkback
         txtWalkscript.Text = PlayerConfig.Profile.Training.WalkbackFile;
         btnRemove.Visible = !string.IsNullOrEmpty(txtWalkscript.Text);
@@ -544,6 +572,7 @@ public partial class Main : DoubleBufferedControl
     {
         _settingsLoaded = false;
         LoadSettings();
+        OnLoadCharacter();
         _settingsLoaded = true;
     }
 

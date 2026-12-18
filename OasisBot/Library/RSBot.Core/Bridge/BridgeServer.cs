@@ -201,6 +201,76 @@ namespace RSBot.Core.Bridge
                         if (pendingError != null) return new BridgeResponse { ok = false, error = pendingError };
                         return GeneralResponse();
 
+                    case BridgeCommands.GetTraining:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (TrainingBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Training botbase unavailable" };
+                        return TrainingResponse();
+
+                    case BridgeCommands.SetTraining:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || TrainingBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Training botbase unavailable" };
+                        var trainingOptionError = TrainingBridge.SetOption(req.name, req.value.Value);
+                        if (trainingOptionError != null) return new BridgeResponse { ok = false, error = trainingOptionError };
+                        return TrainingResponse();
+
+                    case BridgeCommands.SetTrainingNumber:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || TrainingBridge.SetNumber == null)
+                            return new BridgeResponse { ok = false, error = "Value or Training botbase unavailable" };
+                        var trainingNumberError = TrainingBridge.SetNumber(req.name, req.number.Value);
+                        if (trainingNumberError != null) return new BridgeResponse { ok = false, error = trainingNumberError };
+                        return TrainingResponse();
+
+                    case BridgeCommands.SetTrainingPath:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.message) || TrainingBridge.SetPath == null)
+                            return new BridgeResponse { ok = false, error = "Path or Training botbase unavailable" };
+                        var trainingPathError = TrainingBridge.SetPath(req.message);
+                        if (trainingPathError != null) return new BridgeResponse { ok = false, error = trainingPathError };
+                        return TrainingResponse();
+
+                    case BridgeCommands.SetTrainingArea:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.x.HasValue || !req.y.HasValue || !req.region.HasValue || !req.radius.HasValue || TrainingBridge.SetArea == null)
+                            return new BridgeResponse { ok = false, error = "Incomplete area or Training botbase unavailable" };
+                        var trainingAreaError = TrainingBridge.SetArea(req.x.Value, req.y.Value, req.region.Value, req.radius.Value);
+                        if (trainingAreaError != null) return new BridgeResponse { ok = false, error = trainingAreaError };
+                        return TrainingResponse();
+
+                    case BridgeCommands.SetTrainingMode:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || TrainingBridge.SetMode == null)
+                            return new BridgeResponse { ok = false, error = "Mode or Training botbase unavailable" };
+                        var trainingModeError = TrainingBridge.SetMode(req.name);
+                        if (trainingModeError != null) return new BridgeResponse { ok = false, error = trainingModeError };
+                        return TrainingResponse();
+
+                    case BridgeCommands.SetTrainingAvoidance:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || string.IsNullOrWhiteSpace(req.message) || TrainingBridge.SetAvoidance == null)
+                            return new BridgeResponse { ok = false, error = "Avoidance value or Training botbase unavailable" };
+                        var avoidanceError = TrainingBridge.SetAvoidance(req.name, req.message);
+                        if (avoidanceError != null) return new BridgeResponse { ok = false, error = avoidanceError };
+                        return TrainingResponse();
+
+                    case BridgeCommands.TrainingAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || TrainingBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Training botbase unavailable" };
+                        var trainingActionError = TrainingBridge.RunAction(req.name, req.areaIndex, req.message, req.radius);
+                        if (trainingActionError != null) return new BridgeResponse { ok = false, error = trainingActionError };
+                        return TrainingResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -244,6 +314,16 @@ namespace RSBot.Core.Bridge
                 status = BuildStatus(),
                 general = BuildGeneral(),
                 clientTypes = Enum.GetNames(typeof(GameClientType))
+            };
+        }
+
+        private static BridgeResponse TrainingResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                training = TrainingBridge.GetState?.Invoke()
             };
         }
 

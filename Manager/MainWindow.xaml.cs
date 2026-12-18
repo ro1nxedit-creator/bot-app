@@ -33,9 +33,12 @@ namespace OasisBot.Manager
         private readonly Dictionary<string, WindowsFormsHost> botHosts = new Dictionary<string, WindowsFormsHost>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, AccountDashboard> dashboards = new Dictionary<string, AccountDashboard>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, GeneralPage> generalPages = new Dictionary<string, GeneralPage>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, TrainingPage> trainingPages = new Dictionary<string, TrainingPage>(StringComparer.OrdinalIgnoreCase);
         private string currentPage = "original";
         private readonly Dictionary<string, int> generalRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> generalRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> trainingRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> trainingRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private bool dashboardMode;
         private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
         private readonly string botDir = ProfileService.GetBotDirectory();
@@ -87,12 +90,24 @@ namespace OasisBot.Manager
                 general.PendingRequested += () => ToggleGeneralPending(profile);
                 general.OriginalRequested += () => SetPage("original");
                 generalPages[profile] = general;
+                var training = new TrainingPage(profile) { Visibility = currentPage == "training" ? Visibility.Visible : Visibility.Collapsed };
+                training.OptionRequested += (name, value) => SetTrainingOption(profile, name, value);
+                training.NumberRequested += (name, value) => SetTrainingNumber(profile, name, value);
+                training.BrowseRequested += () => BrowseTrainingPath(profile);
+                training.PathRequested += value => SetTrainingPath(profile, value);
+                training.AreaRequested += (x, y, region, radius) => SetTrainingArea(profile, x, y, region, radius);
+                training.ModeRequested += mode => SetTrainingMode(profile, mode);
+                training.AvoidanceRequested += (key, behavior) => SetTrainingAvoidance(profile, key, behavior);
+                training.ActionRequested += (action, index, name, radius) => SetTrainingAction(profile, action, index, name, radius);
+                training.OriginalRequested += () => SetPage("original");
+                trainingPages[profile] = training;
                 botHosts[profile] = host;
                 dashboards[profile] = dashboard;
                 var content = new Grid();
                 content.Children.Add(host);
                 content.Children.Add(dashboard);
                 content.Children.Add(general);
+                content.Children.Add(training);
                 var tab = new TabItem { Header = profile, Content = content, Tag = profile };
                 Tabs.Items.Add(tab); Tabs.SelectedItem = tab;
                 Message.Text = "Starting " + profile + "… wait for OasisBot to finish loading.";
@@ -199,6 +214,7 @@ namespace OasisBot.Manager
                     AccountStatus.Text = profile + " • Bot process exited";
                     dashboards[profile].SetStatus(null, "Bot process exited");
                     if (currentPage == "general") generalPages[profile].SetSettings(null);
+                    if (currentPage == "training") trainingPages[profile].SetSettings(null);
                     return;
                 }
                 int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
@@ -207,6 +223,7 @@ namespace OasisBot.Manager
                     AccountStatus.Text = profile + " • Waiting for local bridge";
                     dashboards[profile].SetStatus(null, "Waiting for local bridge");
                     if (currentPage == "general") generalPages[profile].SetSettings(null);
+                    if (currentPage == "training") trainingPages[profile].SetSettings(null);
                     return;
                 }
                 var response = await new BridgeClient(port).GetStatusAsync();
@@ -219,6 +236,7 @@ namespace OasisBot.Manager
                     AccountStatus.Text = profile + " • Bridge unavailable or identity mismatch";
                     dashboards[profile].SetStatus(null, "Bridge unavailable or identity mismatch");
                     if (currentPage == "general") generalPages[profile].SetSettings(null);
+                    if (currentPage == "training") trainingPages[profile].SetSettings(null);
                     return;
                 }
                 if (status.protocolVersion < BridgeClient.RequiredProtocolVersion)
@@ -226,9 +244,12 @@ namespace OasisBot.Manager
                     AccountStatus.Text = profile + " • Matching bot update required";
                     dashboards[profile].SetStatus(null, "Matching bot update required");
                     if (currentPage == "general") generalPages[profile].SetSettings(null);
+                    if (currentPage == "training") trainingPages[profile].SetSettings(null);
                     return;
                 }
                 if (currentPage == "general") await RefreshGeneral(profile, process, port, selected);
+                if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+                if (currentPage == "training") await RefreshTraining(profile, process, port, selected);
                 if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
                 dashboards[profile].SetStatus(status, status.online ? "Online • " + (status.server ?? "") : "Offline • waiting for character");
                 string character = string.IsNullOrWhiteSpace(status.character) ? "No character" : status.character;
@@ -242,6 +263,7 @@ namespace OasisBot.Manager
                     AccountStatus.Text = profile + " • Unable to read status";
                     dashboards[profile].SetStatus(null, "Unable to read status");
                     if (currentPage == "general") generalPages[profile].SetSettings(null);
+                    if (currentPage == "training") trainingPages[profile].SetSettings(null);
                 }
             }
             finally { polling = false; }
@@ -249,6 +271,7 @@ namespace OasisBot.Manager
 
         private void Dashboard_Click(object sender, RoutedEventArgs e) => SetPage("dashboard");
         private void General_Click(object sender, RoutedEventArgs e) => SetPage("general");
+        private void Training_Click(object sender, RoutedEventArgs e) => SetPage("training");
         private void Original_Click(object sender, RoutedEventArgs e) => SetPage("original");
         private void SetPage(string page)
         {
@@ -256,11 +279,13 @@ namespace OasisBot.Manager
             dashboardMode = page != "original";
             DashboardButton.Appearance = page == "dashboard" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             GeneralButton.Appearance = page == "general" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
+            TrainingButton.Appearance = page == "training" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             OriginalButton.Appearance = page == "original" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             DetachInput();
             foreach (var item in botHosts) item.Value.Visibility = page == "original" ? Visibility.Visible : Visibility.Collapsed;
             foreach (var item in dashboards) item.Value.Visibility = page == "dashboard" ? Visibility.Visible : Visibility.Collapsed;
             foreach (var item in generalPages) item.Value.Visibility = page == "general" ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var item in trainingPages) item.Value.Visibility = page == "training" ? Visibility.Visible : Visibility.Collapsed;
             UpdateInputAttachment();
         }
 
@@ -282,7 +307,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v2. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v3. Install the matching full bot update.", true);
                 return;
             }
             page.SetClientTypes(reply.clientTypes);
@@ -415,7 +440,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v2. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v3. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -431,6 +456,183 @@ namespace OasisBot.Manager
             finally
             {
                 generalRequests.Remove(profile);
+                page.SetBusy(false);
+            }
+        }
+
+        private async Task RefreshTraining(string profile, Process process, int port, TabItem selected)
+        {
+            var page = trainingPages[profile];
+            if (trainingRequests.Contains(profile)) return;
+            trainingRevisions.TryGetValue(profile, out var revision);
+            var reply = await new BridgeClient(port).GetTrainingAsync(profile, process.Id);
+            trainingRevisions.TryGetValue(profile, out var currentRevision);
+            if (closing || currentPage != "training" || trainingRequests.Contains(profile) || revision != currentRevision || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+            if (reply?.ok != true || reply.training == null || reply.status?.pid != process.Id ||
+                !string.Equals(reply.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
+            {
+                page.SetSettings(null);
+                page.SetResult("Training bridge unavailable. Install the matching full bot update.", true);
+                return;
+            }
+            if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+            {
+                page.SetSettings(null);
+                page.SetResult("This Manager requires bridge protocol v3. Install the matching full bot update.", true);
+                return;
+            }
+            page.SetSettings(reply.training);
+        }
+
+        private async void SetTrainingOption(string profile, string name, bool value)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteTrainingRequest(profile,
+                port => new BridgeClient(port).SetTrainingAsync(profile, pid, name, value),
+                "Saved for " + profile + ".");
+        }
+
+        private async void SetTrainingNumber(string profile, string name, decimal value)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteTrainingRequest(profile,
+                port => new BridgeClient(port).SetTrainingNumberAsync(profile, pid, name, value),
+                "Saved for " + profile + ".");
+        }
+
+        private void BrowseTrainingPath(string profile)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Choose a Training walkback script",
+                Filter = "RSBot bot script (*.rbs)|*.rbs|All files (*.*)|*.*",
+                CheckFileExists = true
+            };
+            if (dialog.ShowDialog() == true)
+                SetTrainingPath(profile, dialog.FileName);
+        }
+
+        private async void SetTrainingPath(string profile, string path)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteTrainingRequest(profile,
+                port => new BridgeClient(port).SetTrainingPathAsync(profile, pid, path),
+                "Walkback script saved for " + profile + ".");
+        }
+
+        private async void SetTrainingArea(string profile, float x, float y, int region, int radius)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteTrainingRequest(profile,
+                port => new BridgeClient(port).SetTrainingAreaAsync(profile, pid, x, y, region, radius),
+                "Training area saved for " + profile + ".");
+        }
+
+        private async void SetTrainingMode(string profile, string mode)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteTrainingRequest(profile,
+                port => new BridgeClient(port).SetTrainingModeAsync(profile, pid, mode),
+                "Movement mode saved for " + profile + ".");
+        }
+
+        private async void SetTrainingAvoidance(string profile, string key, string behavior)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteTrainingRequest(profile,
+                port => new BridgeClient(port).SetTrainingAvoidanceAsync(profile, pid, key, behavior),
+                "Monster behavior saved for " + profile + ".");
+        }
+
+        private async void SetTrainingAction(string profile, string action, int? areaIndex, string message, int? radius)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            if (action == "removeArea")
+            {
+                var answer = MessageBox.Show("Remove this training area from the selected profile?", "Confirm area removal", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (answer != MessageBoxResult.Yes) return;
+            }
+
+            string success = action switch
+            {
+                "useCurrentPosition" => "Current position saved for " + profile + ".",
+                "addCurrentArea" => "Training area added for " + profile + ".",
+                "selectArea" => "Active training area changed for " + profile + ".",
+                "removeArea" => "Training area removed for " + profile + ".",
+                "recordScript" => "Script recorder requested for " + profile + ".",
+                "clearWalkback" => "Walkback script cleared for " + profile + ".",
+                "updateNavLink" => "NavLink update started. Refresh in a few seconds.",
+                _ => "Request sent to " + profile + "."
+            };
+            await ExecuteTrainingRequest(profile,
+                port => new BridgeClient(port).TrainingActionAsync(profile, pid, action, areaIndex, message, radius: radius),
+                success);
+        }
+
+        private async Task ExecuteTrainingRequest(string profile, Func<int, Task<BridgeResponse>> request, string successMessage)
+        {
+            if (!trainingPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process))
+                return;
+
+            if (!trainingRequests.Add(profile)) return;
+            trainingRevisions.TryGetValue(profile, out var revision);
+            trainingRevisions[profile] = revision + 1;
+            page.SetBusy(true);
+            try
+            {
+                if (process.HasExited)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Bot process exited.", true);
+                    return;
+                }
+
+                int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
+                if (port == 0)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Bridge unavailable for " + profile + ".", true);
+                    return;
+                }
+
+                var result = await request(port);
+                if (result?.ok != true || result.training == null || result.status == null)
+                {
+                    page.SetResult("Could not complete the request: " + (result?.error ?? "no response"), true);
+                    return;
+                }
+                if (result.status.pid != process.Id ||
+                    !string.Equals(result.status.profile, profile, StringComparison.OrdinalIgnoreCase))
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Response identity mismatch. The result is unknown; check the original bot window.", true);
+                    return;
+                }
+                if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("This Manager requires bridge protocol v3. Install the matching full bot update.", true);
+                    return;
+                }
+
+                page.SetBusy(false);
+                page.SetSettings(result.training);
+                page.SetResult(successMessage);
+            }
+            catch (Exception ex)
+            {
+                page.SetResult("Could not complete the request: " + ex.Message, true);
+            }
+            finally
+            {
+                trainingRequests.Remove(profile);
                 page.SetBusy(false);
             }
         }

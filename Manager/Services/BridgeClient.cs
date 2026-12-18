@@ -16,7 +16,7 @@ namespace OasisBot.Manager.Services
     /// </summary>
     public class BridgeClient
     {
-        public const int RequiredProtocolVersion = 2;
+        public const int RequiredProtocolVersion = 3;
         private readonly int _port;
         private readonly string _host = "127.0.0.1";
 
@@ -25,7 +25,7 @@ namespace OasisBot.Manager.Services
             _port = port;
         }
 
-        public async Task<BridgeResponse> SendAsync(string cmd, string name = null, string message = null, int timeoutMs = 3000, string profile = null, int expectedPid = 0, bool? value = null, decimal? number = null)
+        public async Task<BridgeResponse> SendAsync(string cmd, string name = null, string message = null, int timeoutMs = 3000, string profile = null, int expectedPid = 0, bool? value = null, decimal? number = null, float? x = null, float? y = null, int? region = null, int? radius = null, int? areaIndex = null)
         {
             if (_port <= 0)
                 return new BridgeResponse { ok = false, error = "Bridge port not set" };
@@ -42,7 +42,7 @@ namespace OasisBot.Manager.Services
                 using var reader = new StreamReader(stream, Encoding.UTF8);
                 using var writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
 
-                var req = new BridgeRequest { cmd = cmd, name = name, message = message, profile = profile, expectedPid = expectedPid, value = value, number = number };
+                var req = new BridgeRequest { cmd = cmd, name = name, message = message, profile = profile, expectedPid = expectedPid, value = value, number = number, x = x, y = y, region = region, radius = radius, areaIndex = areaIndex };
                 var json = JsonConvert.SerializeObject(req);
                 await writer.WriteLineAsync(json);
 
@@ -69,6 +69,14 @@ namespace OasisBot.Manager.Services
         public Task<BridgeResponse> SetClientTypeAsync(string profile, int pid, int clientType) => SendAsync("setClientType", profile: profile, expectedPid: pid, number: clientType);
         public Task<BridgeResponse> GeneralActionAsync(string profile, int pid, string action) => SendAsync("generalAction", name: action, profile: profile, expectedPid: pid);
         public Task<BridgeResponse> TogglePendingAsync(string profile, int pid) => SendAsync("togglePending", profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> GetTrainingAsync(string profile, int pid) => SendAsync("getTraining", profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SetTrainingAsync(string profile, int pid, string name, bool value) => SendAsync("setTraining", name: name, profile: profile, expectedPid: pid, value: value);
+        public Task<BridgeResponse> SetTrainingNumberAsync(string profile, int pid, string name, decimal number) => SendAsync("setTrainingNumber", name: name, profile: profile, expectedPid: pid, number: number);
+        public Task<BridgeResponse> SetTrainingPathAsync(string profile, int pid, string path) => SendAsync("setTrainingPath", message: path, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SetTrainingAreaAsync(string profile, int pid, float x, float y, int region, int radius) => SendAsync("setTrainingArea", profile: profile, expectedPid: pid, x: x, y: y, region: region, radius: radius);
+        public Task<BridgeResponse> SetTrainingModeAsync(string profile, int pid, string mode) => SendAsync("setTrainingMode", name: mode, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SetTrainingAvoidanceAsync(string profile, int pid, string key, string behavior) => SendAsync("setTrainingAvoidance", name: key, message: behavior, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> TrainingActionAsync(string profile, int pid, string action, int? areaIndex = null, string message = null, decimal? number = null, int? radius = null) => SendAsync("trainingAction", name: action, message: message, profile: profile, expectedPid: pid, number: number, areaIndex: areaIndex, radius: radius);
         public Task<BridgeResponse> PingAsync() => SendAsync("ping");
         public Task<BridgeResponse> GetStatusAsync() => SendAsync("getStatus");
         public Task<BridgeResponse> StartBotAsync() => SendAsync("startBot");

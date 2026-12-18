@@ -16,6 +16,14 @@ public static class PlayerConfig
     public static PlayerConfigProfile   Profile => _config?.Data ?? new();
 
     /// <summary>
+    /// Gets whether a character config has actually been loaded. The fallback
+    /// profile returned by <see cref="Profile"/> must never be persisted.
+    /// </summary>
+    public static bool IsLoaded => _config != null;
+    public static string LoadedCharacter { get; private set; }
+    public static string LoadedServer { get; private set; }
+
+    /// <summary>
     ///     Gets the configuration file path for the character on the joined server.
     /// </summary>
     public static string GetConfigPath(string charName)
@@ -30,8 +38,12 @@ public static class PlayerConfig
     /// <param name="charName">The character name.</param>
     public static void Load(string charName)
     {
+        LoadedCharacter = null;
+        LoadedServer = null;
         _config = new Config<PlayerConfigProfile>(GetConfigPath(charName));
         _config.Load();
+        LoadedCharacter = charName;
+        LoadedServer = Game.JoinedServer;
         Log.Notify("[Player] Config have been loaded!");
     }
 

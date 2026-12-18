@@ -6,7 +6,7 @@ namespace RSBot.Core.Bridge
 {
     public static class BridgeProtocol
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
     }
 
     /// <summary>
@@ -30,6 +30,14 @@ namespace RSBot.Core.Bridge
         public const string SetClientType = "setClientType";
         public const string GeneralAction = "generalAction";
         public const string TogglePending = "togglePending";
+        public const string GetTraining = "getTraining";
+        public const string SetTraining = "setTraining";
+        public const string SetTrainingNumber = "setTrainingNumber";
+        public const string SetTrainingPath = "setTrainingPath";
+        public const string SetTrainingArea = "setTrainingArea";
+        public const string SetTrainingMode = "setTrainingMode";
+        public const string SetTrainingAvoidance = "setTrainingAvoidance";
+        public const string TrainingAction = "trainingAction";
         public const string Shutdown = "shutdown";
     }
 
@@ -47,6 +55,11 @@ namespace RSBot.Core.Bridge
         public int expectedPid { get; set; }
         public bool? value { get; set; }
         public decimal? number { get; set; }
+        public float? x { get; set; }
+        public float? y { get; set; }
+        public int? region { get; set; }
+        public int? radius { get; set; }
+        public int? areaIndex { get; set; }
     }
 
     /// <summary>
@@ -107,6 +120,61 @@ namespace RSBot.Core.Bridge
         public string lastActionError { get; set; }
     }
 
+    public class TrainingAreaInfo
+    {
+        public int Index { get; set; }
+        public string Name { get; set; }
+        public string RegionName { get; set; }
+        public int Region { get; set; }
+        public float X { get; set; }
+        public float Y { get; set; }
+        public float Z { get; set; }
+        public int Radius { get; set; }
+        public bool IsActive { get; set; }
+    }
+
+    public class TrainingAvoidanceInfo
+    {
+        public string Key { get; set; }
+        public string Label { get; set; }
+        public string Behavior { get; set; }
+    }
+
+    public class TrainingSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool trainingSelected { get; set; }
+        public bool botRunning { get; set; }
+        public bool hasActiveArea { get; set; }
+        public int activeAreaIndex { get; set; }
+        public TrainingAreaInfo[] areas { get; set; }
+        public TrainingAvoidanceInfo[] avoidance { get; set; }
+        public float x { get; set; }
+        public float y { get; set; }
+        public float z { get; set; }
+        public int region { get; set; }
+        public int radius { get; set; }
+        public bool walkAround { get; set; }
+        public bool returnToCenter { get; set; }
+        public bool castBuffs { get; set; }
+        public bool useMount { get; set; }
+        public bool useSpeedDrug { get; set; }
+        public bool useReverseScroll { get; set; }
+        public string walkbackFile { get; set; }
+        public bool walkbackFileExists { get; set; }
+        public bool berserkWhenFull { get; set; }
+        public bool berserkOnMonsterRarity { get; set; }
+        public bool berserkOnMonsterAmount { get; set; }
+        public int minBerserkMonsterAmount { get; set; }
+        public bool berserkAvoidance { get; set; }
+        public bool attackWeakerFirst { get; set; }
+        public bool dontFollowMobs { get; set; }
+        public bool ignoreDimensionPillar { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class GeneralBridgeState
     {
         public bool ClientRunning { get; set; }
@@ -118,6 +186,7 @@ namespace RSBot.Core.Bridge
     public class BridgeResponse
     {
         public GeneralSettings general { get; set; }
+        public TrainingSettings training { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
         public BridgeStatus status { get; set; }
