@@ -30,6 +30,20 @@ namespace OasisBot.Manager.Models
         public bool useReturnScroll { get; set; }
         public bool hideClient { get; set; }
         public bool autoLogin { get; set; }
+        public bool stayConnected { get; set; }
+        public bool trayMinimized { get; set; }
+        public bool loginDelayEnabled { get; set; }
+        public bool waitAfterDcEnabled { get; set; }
+        public bool autoSelect { get; set; }
+        public bool autoSelectFirst { get; set; }
+        public bool autoSelectHigher { get; set; }
+        public bool hidePending { get; set; }
+        public bool queueLogs { get; set; }
+        public bool queueNotification { get; set; }
+        public bool staticCaptchaEnabled { get; set; }
+        public decimal loginDelay { get; set; }
+        public decimal waitAfterDc { get; set; }
+        public decimal queueLeft { get; set; }
     }
 
     public class BridgeResponse
@@ -50,6 +64,7 @@ namespace OasisBot.Manager.Models
         public string profile { get; set; }
         public int expectedPid { get; set; }
         public bool? value { get; set; }
+        public decimal? number { get; set; }
     }
 
     /// <summary>

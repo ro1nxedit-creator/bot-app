@@ -76,6 +76,7 @@ namespace OasisBot.Manager
                 dashboard.CommandRequested += start => SendBotCommand(profile, start);
                 var general = new GeneralPage(profile) { Visibility = currentPage == "general" ? Visibility.Visible : Visibility.Collapsed };
                 general.OptionRequested += (name, value) => SetGeneralOption(profile, name, value);
+                general.NumberRequested += (name, value) => SetGeneralNumber(profile, name, value);
                 generalPages[profile] = general;
                 botHosts[profile] = host;
                 dashboards[profile] = dashboard;
@@ -280,6 +281,27 @@ namespace OasisBot.Manager
                 page.SetResult("Saved for " + profile + ".");
             }
             catch (Exception ex) { page.SetSettings(null); page.SetResult("Could not save: " + ex.Message); }
+            finally { page.SetBusy(false); }
+        }
+
+        private async void SetGeneralNumber(string profile, string name, decimal value)
+        {
+            if (!generalPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process)) return;
+            page.SetBusy(true);
+            try
+            {
+                if (process.HasExited) { page.SetResult("Bot process exited."); page.SetSettings(null); return; }
+                int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
+                if (port == 0) { page.SetResult("Bridge unavailable."); page.SetSettings(null); return; }
+                var result = await new BridgeClient(port).SetGeneralNumberAsync(profile, process.Id, name, value);
+                if (result?.ok != true || result.general == null || result.status?.pid != process.Id ||
+                    !string.Equals(result.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
+                { page.SetResult("Could not save: " + (result?.error ?? "bridge identity mismatch")); return; }
+                page.SetBusy(false);
+                page.SetSettings(result.general);
+                page.SetResult("Saved for " + profile + ".");
+            }
+            catch (Exception ex) { page.SetResult("Could not save: " + ex.Message); }
             finally { page.SetBusy(false); }
         }
 

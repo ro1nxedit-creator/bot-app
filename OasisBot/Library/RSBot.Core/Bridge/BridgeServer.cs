@@ -141,6 +141,16 @@ namespace RSBot.Core.Bridge
                     case "getGeneral":
                         return new BridgeResponse { ok = true, status = BuildStatus(), general = BuildGeneral() };
 
+                    case "setGeneralNumber":
+                        if (req.expectedPid != System.Diagnostics.Process.GetCurrentProcess().Id ||
+                            !string.Equals(req.profile, ProfileManager.SelectedProfile, StringComparison.OrdinalIgnoreCase))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || GeneralBridge.SetNumber == null)
+                            return new BridgeResponse { ok = false, error = "Value or General view unavailable" };
+                        var numberError = GeneralBridge.SetNumber(req.name, req.number.Value);
+                        if (numberError != null) return new BridgeResponse { ok = false, error = numberError };
+                        return new BridgeResponse { ok = true, status = BuildStatus(), general = BuildGeneral() };
+
                     case "setGeneral":
                         if (req.expectedPid != System.Diagnostics.Process.GetCurrentProcess().Id ||
                             !string.Equals(req.profile, ProfileManager.SelectedProfile, StringComparison.OrdinalIgnoreCase))
@@ -188,7 +198,22 @@ namespace RSBot.Core.Bridge
         {
             var bot = GlobalConfig.Profile.Bot;
             return new GeneralSettings { startBot = bot.StartBot, useReturnScroll = bot.UseReturnScroll,
-                hideClient = bot.HideOnStartClient, autoLogin = bot.EnableAutomatedLogin };
+                hideClient = bot.HideOnStartClient, autoLogin = bot.EnableAutomatedLogin,
+                stayConnected = bot.StayConnected,
+                trayMinimized = bot.TrayWhenMinimize,
+                loginDelayEnabled = bot.EnableLoginDelay,
+                waitAfterDcEnabled = bot.EnableWaitAfterDC,
+                autoSelect = bot.CharacterAutoSelect,
+                autoSelectFirst = bot.CharacterAutoSelectFirst,
+                autoSelectHigher = bot.CharacterAutoSelectHigher,
+                hidePending = bot.AutoHidePendingWindow,
+                queueLogs = bot.PendingEnableQueueLogs,
+                queueNotification = bot.EnableQueueNotification,
+                staticCaptchaEnabled = bot.EnableStaticCaptcha,
+                loginDelay = bot.LoginDelay,
+                waitAfterDc = bot.WaitAfterDC,
+                queueLeft = bot.QueueLeft,
+            };
         }
 
         private BridgeStatus BuildStatus()

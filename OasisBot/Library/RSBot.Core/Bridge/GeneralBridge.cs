@@ -7,5 +7,6 @@ namespace RSBot.Core.Bridge
     public static class GeneralBridge
     {
         public static Func<string, bool, string> SetOption;
+        public static Func<string, decimal, string> SetNumber;
     }
 }

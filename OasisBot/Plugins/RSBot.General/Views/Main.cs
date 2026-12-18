@@ -67,6 +67,7 @@ internal partial class Main : DoubleBufferedControl
             return;
         }
         GeneralBridge.SetOption = ApplyBridgeOption;
+        GeneralBridge.SetNumber = ApplyBridgeNumber;
         comboBoxClientType.Items.AddRange(Enum.GetNames(typeof(GameClientType)));
         comboCharacter.SelectedIndex = 0;
 
@@ -201,7 +202,32 @@ internal partial class Main : DoubleBufferedControl
             case "useReturnScroll": checkUseReturnScroll.Checked = value; break;
             case "hideClient": checkHideClient.Checked = value; break;
             case "autoLogin": checkEnableAutoLogin.Checked = value; break;
+            case "stayConnected": checkStayConnected.Checked = value; break;
+            case "trayMinimized": checkBoxBotTrayMinimized.Checked = value; break;
+            case "loginDelayEnabled": checkEnableLoginDelay.Checked = value; break;
+            case "waitAfterDcEnabled": checkWaitAfterDC.Checked = value; break;
+            case "autoSelect": checkCharAutoSelect.Checked = value; break;
+            case "autoSelectFirst": radioAutoSelectFirst.Checked = value; break;
+            case "autoSelectHigher": radioAutoSelectHigher.Checked = value; break;
+            case "hidePending": checkAutoHidePendingWindow.Checked = value; break;
+            case "queueLogs": checkEnableQueueLogs.Checked = value; break;
+            case "queueNotification": checkEnableQueueNotification.Checked = value; break;
+            case "staticCaptchaEnabled": checkEnableStaticCaptcha.Checked = value; break;
             default: return "Unknown General option";
+        }
+        return null;
+    }
+
+    private string ApplyBridgeNumber(string name, decimal value)
+    {
+        if (IsDisposed || !IsHandleCreated) return "General view is not ready";
+        if (InvokeRequired) return (string)Invoke(new Func<string>(() => ApplyBridgeNumber(name, value)));
+        switch (name)
+        {
+            case "loginDelay": if (value < 1 || value > 60 || decimal.Truncate(value) != value) return "Login delay must be 1–60"; numLoginDelay.Value = value; break;
+            case "waitAfterDc": if (value < 1 || value > 10 || decimal.Truncate(value) != value) return "Reconnect delay must be 1–10"; numWaitAfterDC.Value = value; break;
+            case "queueLeft": if (value < 0 || value > 9999 || decimal.Truncate(value) != value) return "Queue threshold must be 0–9999"; numQueueLeft.Value = value; break;
+            default: return "Unknown numeric setting";
         }
         return null;
     }
