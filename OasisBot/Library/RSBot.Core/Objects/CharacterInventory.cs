@@ -192,6 +192,8 @@ public class CharacterInventory : InventoryItemCollection
 
         for (var iIteration = 0; iIteration < maxIterations; iIteration++)
         {
+            if (!Game.Ready || Game.Player == null || !ReferenceEquals(Game.Player.Inventory, this))
+                break;
             iterations++;
 
             var itemsToStackGroups = this.Where(i =>

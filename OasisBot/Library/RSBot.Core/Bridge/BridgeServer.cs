@@ -442,6 +442,52 @@ namespace RSBot.Core.Bridge
                         if (partyActionError != null) return new BridgeResponse { ok = false, error = partyActionError };
                         return PartyResponse();
 
+                    case BridgeCommands.GetInventory:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (InventoryBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Inventory plugin unavailable" };
+                        if (req.number.HasValue && (req.number.Value < 0 || req.number.Value > 9 || decimal.Truncate(req.number.Value) != req.number.Value))
+                            return new BridgeResponse { ok = false, error = "Invalid inventory container" };
+                        return InventoryResponse(req.number.HasValue ? (int)req.number.Value : 0);
+
+                    case BridgeCommands.SetInventory:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || InventoryBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Inventory plugin unavailable" };
+                        if (req.number.HasValue && (req.number.Value < 0 || req.number.Value > 9 || decimal.Truncate(req.number.Value) != req.number.Value))
+                            return new BridgeResponse { ok = false, error = "Invalid inventory container" };
+                        var inventoryOptionError = InventoryBridge.SetOption(req.name, req.value.Value);
+                        if (inventoryOptionError != null) return new BridgeResponse { ok = false, error = inventoryOptionError };
+                        return InventoryResponse(req.number.HasValue ? (int)req.number.Value : 0);
+
+                    case BridgeCommands.SetInventoryList:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || req.names == null || InventoryBridge.SetList == null)
+                            return new BridgeResponse { ok = false, error = "List or Inventory plugin unavailable" };
+                        if (req.number.HasValue && (req.number.Value < 0 || req.number.Value > 9 || decimal.Truncate(req.number.Value) != req.number.Value))
+                            return new BridgeResponse { ok = false, error = "Invalid inventory container" };
+                        var inventoryListError = InventoryBridge.SetList(req.name, req.names);
+                        if (inventoryListError != null) return new BridgeResponse { ok = false, error = inventoryListError };
+                        return InventoryResponse(req.number.HasValue ? (int)req.number.Value : 0);
+
+                    case BridgeCommands.InventoryAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || InventoryBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Inventory plugin unavailable" };
+                        if (req.number.HasValue && (req.number.Value < 0 || req.number.Value > 9 || decimal.Truncate(req.number.Value) != req.number.Value))
+                            return new BridgeResponse { ok = false, error = "Invalid inventory container" };
+                        if (req.name != "sort" && req.name != "refresh" && !req.slot.HasValue)
+                            return new BridgeResponse { ok = false, error = "An inventory slot is required" };
+                        if (req.slot.HasValue && (req.slot.Value < 0 || req.slot.Value > 255))
+                            return new BridgeResponse { ok = false, error = "Invalid inventory slot" };
+                        var inventoryActionError = InventoryBridge.RunAction(req.name, req.number.HasValue ? (int)req.number.Value : 0, req.slot ?? -1, req.mapId ?? -1, req.message);
+                        if (inventoryActionError != null) return new BridgeResponse { ok = false, error = inventoryActionError };
+                        return InventoryResponse(req.number.HasValue ? (int)req.number.Value : 0);
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -516,6 +562,19 @@ namespace RSBot.Core.Bridge
                 status = BuildStatus(),
                 party = PartyBridge.GetState?.Invoke()
             };
+        }
+
+        private static BridgeResponse InventoryResponse(int containerIndex)
+        {
+            var response = new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                inventory = InventoryBridge.GetState?.Invoke(containerIndex)
+            };
+            try { InventoryBridge.RefreshView?.Invoke(containerIndex); }
+            catch { }
+            return response;
         }
 
         private static BridgeResponse TrainingResponse()

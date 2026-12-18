@@ -6,9 +6,9 @@ namespace OasisBot.Manager.Tests;
 public class BridgeContractTests
 {
     [Fact]
-    public void Protocol_version_is_v6()
+    public void Protocol_version_is_v7()
     {
-        Assert.Equal(6, BridgeProtocol.CurrentVersion);
+        Assert.Equal(7, BridgeProtocol.CurrentVersion);
     }
 
     [Theory]
@@ -42,6 +42,8 @@ public class BridgeContractTests
     [InlineData(nameof(BridgeRequest.iconKeys))]
     [InlineData(nameof(BridgeRequest.memberId))]
     [InlineData(nameof(BridgeRequest.names))]
+    [InlineData(nameof(BridgeRequest.slot))]
+    [InlineData(nameof(BridgeRequest.mapId))]
     [InlineData(nameof(BridgeRequest.value))]
     [InlineData(nameof(BridgeRequest.number))]
     public void Bridge_request_fields_are_in_the_contract(string propertyName)

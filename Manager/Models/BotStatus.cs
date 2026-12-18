@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Windows.Media;
+
 namespace OasisBot.Manager.Models
 {
     /// <summary>
@@ -367,6 +370,7 @@ namespace OasisBot.Manager.Models
         public SkillsSettings skills { get; set; }
         public ProtectionSettings protection { get; set; }
         public PartySettings party { get; set; }
+        public InventorySettings inventory { get; set; }
         public System.Collections.Generic.Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
@@ -395,6 +399,8 @@ namespace OasisBot.Manager.Models
         public string[] iconKeys { get; set; }
         public string[] names { get; set; }
         public uint? memberId { get; set; }
+        public int? slot { get; set; }
+        public int? mapId { get; set; }
     }
 
     /// <summary>
@@ -412,5 +418,83 @@ namespace OasisBot.Manager.Models
         public string DisplayName => string.IsNullOrEmpty(Status?.character)
             ? ProfileName
             : $"{ProfileName} - {Status.character}";
+    }
+}
+
+
+namespace OasisBot.Manager.Models
+{
+    public class InventoryContainerInfo
+    {
+        public int index { get; set; }
+        public string name { get; set; }
+        public bool available { get; set; }
+        public int itemCount { get; set; }
+        public int freeSlots { get; set; }
+        public int capacity { get; set; }
+    }
+
+    public class InventoryItemInfo : INotifyPropertyChanged
+    {
+        public byte slot { get; set; }
+        public uint itemId { get; set; }
+        public string codeName { get; set; }
+        public string name { get; set; }
+        public ushort amount { get; set; }
+        public string rarity { get; set; }
+        public byte optLevel { get; set; }
+        public uint durability { get; set; }
+        public int maxStack { get; set; }
+        public bool canUse { get; set; }
+        public bool canDrop { get; set; }
+        public bool isEquip { get; set; }
+        public bool isStackable { get; set; }
+        public byte type1 { get; set; }
+        public byte type2 { get; set; }
+        public byte type3 { get; set; }
+        public byte type4 { get; set; }
+        public string iconKey { get; set; }
+        public bool useAtTrainingPlace { get; set; }
+        public bool autoUseAccordingToPurpose { get; set; }
+        public bool isReverseScroll { get; set; }
+        public bool itemSkillInUse { get; set; }
+
+        private ImageSource _icon;
+        public ImageSource Icon
+        {
+            get => _icon;
+            set
+            {
+                if (ReferenceEquals(_icon, value)) return;
+                _icon = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Icon)));
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+    }
+
+    public class InventoryTeleportInfo
+    {
+        public int id { get; set; }
+        public string name { get; set; }
+    }
+
+    public class InventorySettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public int containerIndex { get; set; }
+        public bool sorting { get; set; }
+        public ulong gold { get; set; }
+        public bool autoSort { get; set; }
+        public InventoryContainerInfo[] containers { get; set; }
+        public InventoryItemInfo[] items { get; set; }
+        public string[] itemsAtTrainplace { get; set; }
+        public string[] autoUseAccordingToPurpose { get; set; }
+        public InventoryTeleportInfo[] optionalTeleports { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
     }
 }

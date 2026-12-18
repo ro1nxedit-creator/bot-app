@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using RSBot.Core;
+using RSBot.Core.Bridge;
 using RSBot.Core.Client.ReferenceObjects;
 using RSBot.Core.Event;
 using RSBot.Core.Extensions;
@@ -30,6 +31,23 @@ public partial class Main : DoubleBufferedControl
     ///     <inheritdoc />
     /// </summary>
     private int _selectedIndex;
+    private bool _hydratingSettings;
+
+    public int SelectedContainerIndex => _selectedIndex;
+
+    public void RefreshFromBridge(int containerIndex)
+    {
+        _hydratingSettings = true;
+        try
+        {
+            checkAutoSort.Checked = PlayerConfig.IsLoaded && PlayerConfig.Profile.Inventory.AutoSort;
+        }
+        finally
+        {
+            _hydratingSettings = false;
+        }
+        SelectContainer(containerIndex);
+    }
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="Main" /> class.
@@ -44,6 +62,7 @@ public partial class Main : DoubleBufferedControl
         var backColor = ColorScheme.BorderColor.Determine().Alpha(85);
         buttonInventory.ForeColor = backColor.Determine();
         buttonInventory.Color = backColor;
+        InventoryBridge.RefreshView = RefreshFromBridge;
     }
 
     /// <summary>
@@ -59,6 +78,15 @@ public partial class Main : DoubleBufferedControl
 
     private void OnLoadCharacter()
     {
+        _hydratingSettings = true;
+        try
+        {
+            checkAutoSort.Checked = PlayerConfig.IsLoaded && PlayerConfig.Profile.Inventory.AutoSort;
+        }
+        finally
+        {
+            _hydratingSettings = false;
+        }
         UpdateInventoryList();
     }
 
@@ -376,13 +404,21 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e">The <see cref="System.EventArgs" /> instance containing the event data.</param>
     private void ButtonSwitcher(object sender, EventArgs e)
     {
-        var button = sender as Button;
-        if (_selectedIndex == button.TabIndex)
+        if (sender is not Button button)
+            return;
+        SelectContainer(button.TabIndex, button);
+    }
+
+    private void SelectContainer(int index, Button selectedButton = null)
+    {
+        if (index < 0 || index > 9)
             return;
 
-        _selectedIndex = button.TabIndex;
+        _selectedIndex = index;
+        selectedButton ??= topPanel.Controls.OfType<Button>().FirstOrDefault(control => control.TabIndex == index);
 
-        //Only character inventory, storage and guild storage sorting is supported for now!
+        //Only character inventory sorting is automated; the original UI also
+        //shows the setting beside storage tabs.
         btnSort.Visible = _selectedIndex == 0;
         checkAutoSort.Visible = _selectedIndex is 0 or 4 or 5;
 
@@ -392,8 +428,7 @@ public partial class Main : DoubleBufferedControl
                 continue;
 
             control.Color = Color.Transparent;
-
-            if (control == button)
+            if (control == selectedButton)
             {
                 var backColor = ColorScheme.BorderColor.Determine().Alpha(85);
                 control.ForeColor = backColor.Determine();
@@ -535,7 +570,7 @@ public partial class Main : DoubleBufferedControl
         if (inventoryItem == null)
             return;
 
-        if (Game.Player.AbilityPet != null)
+        if (Game.Player.AbilityPet == null)
             return;
 
         var freeSlot = Game.Player.AbilityPet.Inventory.GetFreeSlot();
@@ -564,7 +599,7 @@ public partial class Main : DoubleBufferedControl
             return;
 
         var freeSlot = Game.Player.Inventory.GetFreeSlot();
-        if (freeSlot == 0xFF)
+        if (freeSlot < CharacterInventory.NORMAL_PART_MIN_SLOT)
             return;
 
         var packet = new Packet(0x7034);
@@ -582,6 +617,8 @@ public partial class Main : DoubleBufferedControl
 
     private void checkAutoSort_CheckedChanged(object sender, EventArgs e)
     {
+        if (_hydratingSettings || !PlayerConfig.IsLoaded)
+            return;
         PlayerConfig.Profile.Inventory.AutoSort = checkAutoSort.Checked;
         PlayerConfig.Save();
     }
@@ -640,7 +677,7 @@ public partial class Main : DoubleBufferedControl
             itemsToUse.Add(selectedItem.Record.CodeName);
         }
 
-        useItemAtTrainingPlaceMenuItem.Checked = !useItemAtTrainingPlaceMenuItem.Checked;
+        autoUseAccordingToPurposeToolStripMenuItem.Checked = !autoUseAccordingToPurposeToolStripMenuItem.Checked;
         PlayerConfig.Profile.Inventory.AutoUseAccordingToPurpose = itemsToUse;
         PlayerConfig.Save();
     }
@@ -652,6 +689,14 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e"></param>
     private void Main_Load(object sender, EventArgs e)
     {
-        checkAutoSort.Checked = PlayerConfig.Profile.Inventory.AutoSort;
+        _hydratingSettings = true;
+        try
+        {
+            checkAutoSort.Checked = PlayerConfig.IsLoaded && PlayerConfig.Profile.Inventory.AutoSort;
+        }
+        finally
+        {
+            _hydratingSettings = false;
+        }
     }
 }

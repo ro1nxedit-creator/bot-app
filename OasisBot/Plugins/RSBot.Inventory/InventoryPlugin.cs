@@ -13,6 +13,7 @@ namespace RSBot.Inventory
         {
             Instance = this;
             Manager = new InventoryManager();
+            InventoryBridgeIntegration.Register();
             BuyItemSubscriber.SubscribeEvents();
             InventoryUpdateSubscriber.SubscribeEvents();
             UseItemAtTrainplaceSubscriber.SubscribeEvents();
