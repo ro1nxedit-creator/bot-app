@@ -14,7 +14,7 @@ using Forms = System.Windows.Forms;
 
 namespace OasisBot.Manager
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetParent(IntPtr child, IntPtr parent);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
@@ -223,6 +223,8 @@ namespace OasisBot.Manager
         private void SetDashboardMode(bool custom)
         {
             dashboardMode = custom;
+            DashboardButton.Appearance = custom ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
+            OriginalButton.Appearance = custom ? Wpf.Ui.Controls.ControlAppearance.Secondary : Wpf.Ui.Controls.ControlAppearance.Primary;
             DetachInput();
             foreach (var item in botHosts) item.Value.Visibility = custom ? Visibility.Collapsed : Visibility.Visible;
             foreach (var item in dashboards) item.Value.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
