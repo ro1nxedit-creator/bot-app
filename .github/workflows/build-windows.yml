@@ -37,7 +37,7 @@ jobs:
       - name: Verify package contents
         shell: pwsh
         run: |
-          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots')
+          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots', 'OasisBot/Build/RSBot.Core.dll', 'OasisBot/Build/Data/Plugins/RSBot.General.dll')
           foreach ($path in $required) {
             if (-not (Test-Path $path)) { throw "Missing package component: $path" }
           }
