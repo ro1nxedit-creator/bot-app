@@ -18,12 +18,14 @@
   <ItemGroup>
     <Compile Include="../../Manager/Services/SkillsInputValidator.cs" Link="Services/SkillsInputValidator.cs" />
     <Compile Include="../../Manager/Services/ProtectionInputValidator.cs" Link="Services/ProtectionInputValidator.cs" />
+    <Compile Include="../../Manager/Services/PartyInputValidator.cs" Link="Services/PartyInputValidator.cs" />
     <Compile Include="../../Manager/Services/TrainingInputValidator.cs" Link="Services/TrainingInputValidator.cs" />
     <Compile Include="../../Manager/Services/GeneralInputValidator.cs" Link="Services/GeneralInputValidator.cs" />
     <Compile Include="../../Manager/Services/ProfileService.cs" Link="Services/ProfileService.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/BridgeProtocol.cs" Link="Contracts/BridgeProtocol.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/SkillsBridgeContract.cs" Link="Contracts/SkillsBridgeContract.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/ProtectionBridgeContract.cs" Link="Contracts/ProtectionBridgeContract.cs" />
+    <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/PartyBridgeContract.cs" Link="Contracts/PartyBridgeContract.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/TrainingBridgeContract.cs" Link="Contracts/TrainingBridgeContract.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Objects/MonsterRarity.cs" Link="Contracts/MonsterRarity.cs" />
   </ItemGroup>

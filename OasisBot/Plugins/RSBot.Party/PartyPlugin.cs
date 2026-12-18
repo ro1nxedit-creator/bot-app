@@ -11,6 +11,7 @@ namespace RSBot.Party
 
         public void Initialize()
         {
+            PartyBridgeIntegration.Register();
             PartySubscriber.SubscribeEvents();
             Instance = this;
             Manager = new PartyManager();

@@ -8,7 +8,7 @@ namespace RSBot.Core.Bridge
 {
     public static class BridgeProtocol
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
     }
 
     /// <summary>
@@ -52,6 +52,13 @@ namespace RSBot.Core.Bridge
         public const string SetProtectionNumber = "setProtectionNumber";
         public const string SetProtectionSkill = "setProtectionSkill";
         public const string ProtectionAction = "protectionAction";
+        public const string GetParty = "getParty";
+        public const string SetParty = "setParty";
+        public const string SetPartyNumber = "setPartyNumber";
+        public const string SetPartyText = "setPartyText";
+        public const string SetPartyList = "setPartyList";
+        public const string SetPartyBuff = "setPartyBuff";
+        public const string PartyAction = "partyAction";
         public const string Shutdown = "shutdown";
     }
 
@@ -77,6 +84,7 @@ namespace RSBot.Core.Bridge
         public int? rarityIndex { get; set; }
         public int[] skillIds { get; set; }
         public string[] iconKeys { get; set; }
+        public string[] names { get; set; }
         public uint? memberId { get; set; }
     }
 
@@ -237,6 +245,42 @@ namespace RSBot.Core.Bridge
         public uint memberId { get; set; }
         public string name { get; set; }
         public bool spawned { get; set; }
+        public byte level { get; set; }
+        public string guild { get; set; }
+        public string masteries { get; set; }
+        public string location { get; set; }
+        public bool isLeader { get; set; }
+    }
+
+    public class PartyMatchingEntryInfo
+    {
+        public uint id { get; set; }
+        public string race { get; set; }
+        public string leader { get; set; }
+        public string title { get; set; }
+        public string purpose { get; set; }
+        public int memberCount { get; set; }
+        public int maxMember { get; set; }
+        public int levelFrom { get; set; }
+        public int levelTo { get; set; }
+    }
+
+    public class PartyBuffSkillInfo
+    {
+        public uint id { get; set; }
+        public string name { get; set; }
+        public byte level { get; set; }
+        public string group { get; set; }
+        public int masteryId { get; set; }
+        public int limit { get; set; }
+        public int remaining { get; set; }
+    }
+
+    public class PartyBuffMemberInfo
+    {
+        public string name { get; set; }
+        public string group { get; set; }
+        public uint[] buffs { get; set; }
     }
 
     public class ActiveBuffInfo
@@ -348,6 +392,58 @@ namespace RSBot.Core.Bridge
         public string lastActionMessage { get; set; }
     }
 
+    public class PartySettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public bool isInParty { get; set; }
+        public bool isLeader { get; set; }
+        public bool canInvite { get; set; }
+        public bool hasMatchingEntry { get; set; }
+        public uint matchingEntryId { get; set; }
+        public string leaderName { get; set; }
+        public bool currentAllowInvitations { get; set; }
+        public bool currentExpAutoShare { get; set; }
+        public bool currentItemAutoShare { get; set; }
+        public PartyMemberInfo[] members { get; set; }
+        public PartyMatchingEntryInfo[] matchingEntries { get; set; }
+        public bool matchingBusy { get; set; }
+        public bool allowInvitations { get; set; }
+        public bool acceptAll { get; set; }
+        public bool acceptFromListOnly { get; set; }
+        public bool acceptIfBotStopped { get; set; }
+        public bool acceptOnlyAtTrainingPlace { get; set; }
+        public bool inviteAll { get; set; }
+        public bool inviteFromListOnly { get; set; }
+        public string[] autoPartyList { get; set; }
+        public bool expAutoShare { get; set; }
+        public bool itemAutoShare { get; set; }
+        public bool autoJoinByName { get; set; }
+        public string autoJoinTargetName { get; set; }
+        public bool autoJoinByTitle { get; set; }
+        public string autoJoinTargetTitle { get; set; }
+        public bool alwaysFollowPartyMaster { get; set; }
+        public bool leaveIfMasterNotPresent { get; set; }
+        public string masterCharacterName { get; set; }
+        public bool listenCommandsFromMaster { get; set; }
+        public bool listenCommandsOnlyFromList { get; set; }
+        public string[] commandAllowedPlayers { get; set; }
+        public int purpose { get; set; }
+        public string matchingTitle { get; set; }
+        public bool autoReform { get; set; }
+        public bool autoAccept { get; set; }
+        public int levelFrom { get; set; }
+        public int levelTo { get; set; }
+        public string[] buffGroups { get; set; }
+        public string selectedBuffGroup { get; set; }
+        public bool hideLowerSkills { get; set; }
+        public PartyBuffMemberInfo[] buffMembers { get; set; }
+        public PartyBuffSkillInfo[] buffSkills { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class GeneralBridgeState
     {
         public bool ClientRunning { get; set; }
@@ -362,6 +458,7 @@ namespace RSBot.Core.Bridge
         public TrainingSettings training { get; set; }
         public SkillsSettings skills { get; set; }
         public ProtectionSettings protection { get; set; }
+        public PartySettings party { get; set; }
         public Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }

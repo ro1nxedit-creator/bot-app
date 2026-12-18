@@ -15,6 +15,8 @@
         {
             if (disposing && (components != null))
             {
+                if (RSBot.Core.Bridge.PartyBridge.RefreshView == (System.Action)RefreshFromBridge)
+                    RSBot.Core.Bridge.PartyBridge.RefreshView = null;
                 components.Dispose();
             }
             base.Dispose(disposing);

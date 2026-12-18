@@ -49,6 +49,7 @@ public partial class Main : DoubleBufferedControl
     public Main()
     {
         InitializeComponent();
+        RSBot.Core.Bridge.PartyBridge.RefreshView = RefreshFromBridge;
 
         selectedMemberBuffs.SmallImageList = ListViewExtensions.StaticImageList;
         listPartyBuffSkills.SmallImageList = ListViewExtensions.StaticImageList;
@@ -335,37 +336,76 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private void LoadSettings()
     {
+        var applySettings = _applySettings;
         _applySettings = false;
 
-        Bundle.Container.Refresh();
+        try
+        {
+            Bundle.Container.Refresh();
 
-        checkAutoExpAutoShare.Checked = PlayerConfig.Profile.Party.ExpAutoShare;
-        checkAutoItemAutoShare.Checked = PlayerConfig.Profile.Party.ItemAutoShare;
-        checkAutoAllowInvitations.Checked = PlayerConfig.Profile.Party.AllowInvitations;
-        checkAcceptAtTrainingPlace.Checked = Bundle.Container.AutoParty.Config.OnlyAtTrainingPlace;
-        checkInviteAll.Checked = Bundle.Container.AutoParty.Config.InviteAll;
-        checkInviteFromList.Checked = Bundle.Container.AutoParty.Config.InviteFromList;
-        checkAcceptAll.Checked = Bundle.Container.AutoParty.Config.AcceptAll;
-        checkAcceptFromList.Checked = Bundle.Container.AutoParty.Config.AcceptFromList;
+            checkAutoExpAutoShare.Checked = PlayerConfig.Profile.Party.ExpAutoShare;
+            checkAutoItemAutoShare.Checked = PlayerConfig.Profile.Party.ItemAutoShare;
+            checkAutoAllowInvitations.Checked = PlayerConfig.Profile.Party.AllowInvitations;
+            checkHideLowerLevelSkills.Checked = PlayerConfig.Profile.Party.Buffing.HideLowerSkills;
+            checkAcceptAtTrainingPlace.Checked = Bundle.Container.AutoParty.Config.OnlyAtTrainingPlace;
+            checkInviteAll.Checked = Bundle.Container.AutoParty.Config.InviteAll;
+            checkInviteFromList.Checked = Bundle.Container.AutoParty.Config.InviteFromList;
+            checkAcceptAll.Checked = Bundle.Container.AutoParty.Config.AcceptAll;
+            checkAcceptFromList.Checked = Bundle.Container.AutoParty.Config.AcceptFromList;
 
-        checkBoxLeaveIfMasterNot.Checked = Bundle.Container.AutoParty.Config.LeaveIfMasterNot;
-        textBoxLeaveIfMasterNotName.Text = Bundle.Container.AutoParty.Config.LeaveIfMasterNotName;
-        textBoxLeaveIfMasterNotName.Enabled = !checkBoxLeaveIfMasterNot.Checked;
-        checkBoxFollowMaster.Checked = PlayerConfig.Profile.Party.AlwaysFollowPartyMaster;
+            checkBoxLeaveIfMasterNot.Checked = Bundle.Container.AutoParty.Config.LeaveIfMasterNot;
+            textBoxLeaveIfMasterNotName.Text = Bundle.Container.AutoParty.Config.LeaveIfMasterNotName;
+            textBoxLeaveIfMasterNotName.Enabled = !checkBoxLeaveIfMasterNot.Checked;
+            checkBoxFollowMaster.Checked = PlayerConfig.Profile.Party.AlwaysFollowPartyMaster;
 
-        checkAcceptIfBotStopped.Checked = Bundle.Container.AutoParty.Config.AcceptIfBotIsStopped;
-        checkBoxListenMasterCommands.Checked = Bundle.Container.Commands.Config.ListenOnlyMaster;
-        checkBoxListenCommandsOnlyList.Checked = Bundle.Container.Commands.Config.ListenFromList;
+            checkAcceptIfBotStopped.Checked = Bundle.Container.AutoParty.Config.AcceptIfBotIsStopped;
+            checkBoxListenMasterCommands.Checked = Bundle.Container.Commands.Config.ListenOnlyMaster;
+            checkBoxListenCommandsOnlyList.Checked = Bundle.Container.Commands.Config.ListenFromList;
 
-        var autoPartyList = PlayerConfig.Profile.Party.AutoPartyList;
-        foreach (var item in autoPartyList)
-            listAutoParty.Items.Add(item);
+            listAutoParty.Items.Clear();
+            listCommandPlayers.Items.Clear();
+            checkBoxJoinByName.Checked = PlayerConfig.Profile.Party.AutoJoinByName;
+            checkBoxJoinByTitle.Checked = PlayerConfig.Profile.Party.AutoJoinByTitle;
+            textBoxJoinByName.Text = PlayerConfig.Profile.Party.AutoJoinTargetName;
+            textBoxJoinByTitle.Text = PlayerConfig.Profile.Party.AutoJoinTargetTitle;
 
-        var playerList = PlayerConfig.Profile.Party.CommandAllowedPlayers;
-        foreach (var item in playerList)
-            listCommandPlayers.Items.Add(item);
+            var autoPartyList = PlayerConfig.Profile.Party.AutoPartyList;
+            foreach (var item in autoPartyList)
+                listAutoParty.Items.Add(item);
 
-        _applySettings = true;
+            var playerList = PlayerConfig.Profile.Party.CommandAllowedPlayers;
+            foreach (var item in playerList)
+                listCommandPlayers.Items.Add(item);
+
+        }
+        finally
+        {
+            _applySettings = applySettings;
+        }
+    }
+
+    /// <summary>
+    /// Refreshes the original Party view after a Manager change. Hydration never
+    /// writes settings back, and the original character config stays authoritative.
+    /// </summary>
+    public void RefreshFromBridge()
+    {
+        if (IsDisposed || Disposing)
+            return;
+
+        var applySettings = _applySettings;
+        _applySettings = false;
+        try
+        {
+            Bundle.Container.Refresh();
+            LoadSettings();
+            OnLoadCharacter();
+            RefreshParty();
+        }
+        finally
+        {
+            _applySettings = applySettings;
+        }
     }
 
     /// <summary>
@@ -373,6 +413,8 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private void OnLoadCharacter()
     {
+        if (PlayerConfig.IsLoaded)
+            LoadSettings();
         listViewGroups.Items.Clear();
 
         var selectedGroup = PartyManager.GetSelectedGroup();
@@ -895,6 +937,8 @@ public partial class Main : DoubleBufferedControl
 
     private void checkHideLowerLevelSkills_CheckedChanged(object sender, EventArgs e)
     {
+        if (!_applySettings)
+            return;
         LoadPartyBuffSkills();
         PlayerConfig.Profile.Party.Buffing.HideLowerSkills = checkHideLowerLevelSkills.Checked;
         PlayerConfig.Save();
@@ -902,6 +946,8 @@ public partial class Main : DoubleBufferedControl
 
     private void listViewGroups_SelectedIndexChanged(object sender, EventArgs e)
     {
+        if (!_applySettings)
+            return;
         if (
             listViewGroups.SelectedIndices.Count == 0
             || listViewGroups.SelectedIndices[0] == _selectedBuffingGroup.Index
@@ -1230,6 +1276,8 @@ public partial class Main : DoubleBufferedControl
 
     private void checkBoxFollowMaster_CheckedChanged(object sender, EventArgs e)
     {
+        if (!_applySettings)
+            return;
         PartyManager.SetFollowMaster(checkBoxFollowMaster.Checked);
     }
 

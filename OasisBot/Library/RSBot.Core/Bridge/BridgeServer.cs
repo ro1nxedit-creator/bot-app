@@ -378,6 +378,70 @@ namespace RSBot.Core.Bridge
                         if (protectionActionError != null) return new BridgeResponse { ok = false, error = protectionActionError };
                         return ProtectionResponse();
 
+                    case BridgeCommands.GetParty:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (PartyBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Party plugin unavailable" };
+                        return PartyResponse();
+
+                    case BridgeCommands.SetParty:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || PartyBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Party plugin unavailable" };
+                        var partyOptionError = PartyBridge.SetOption(req.name, req.value.Value);
+                        if (partyOptionError != null) return new BridgeResponse { ok = false, error = partyOptionError };
+                        return PartyResponse();
+
+                    case BridgeCommands.SetPartyNumber:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || PartyBridge.SetNumber == null)
+                            return new BridgeResponse { ok = false, error = "Value or Party plugin unavailable" };
+                        var partyNumberError = PartyBridge.SetNumber(req.name, req.number.Value);
+                        if (partyNumberError != null) return new BridgeResponse { ok = false, error = partyNumberError };
+                        return PartyResponse();
+
+                    case BridgeCommands.SetPartyText:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (req.message == null || PartyBridge.SetText == null)
+                            return new BridgeResponse { ok = false, error = "Text or Party plugin unavailable" };
+                        var partyTextError = PartyBridge.SetText(req.name, req.message);
+                        if (partyTextError != null) return new BridgeResponse { ok = false, error = partyTextError };
+                        return PartyResponse();
+
+                    case BridgeCommands.SetPartyList:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || req.names == null || PartyBridge.SetList == null)
+                            return new BridgeResponse { ok = false, error = "List or Party plugin unavailable" };
+                        var partyListError = PartyBridge.SetList(req.name, req.names);
+                        if (partyListError != null) return new BridgeResponse { ok = false, error = partyListError };
+                        return PartyResponse();
+
+                    case BridgeCommands.SetPartyBuff:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || req.message == null || PartyBridge.SetBuffMember == null)
+                            return new BridgeResponse { ok = false, error = "Buff member or Party plugin unavailable" };
+                        if (req.skillIds?.Any(id => id < 0) == true)
+                            return new BridgeResponse { ok = false, error = "Invalid buff skill ID" };
+                        var partyBuffIds = req.skillIds == null ? null : req.skillIds.Select(id => (uint)id).ToArray();
+                        var partyBuffError = PartyBridge.SetBuffMember(req.name, req.message, partyBuffIds);
+                        if (partyBuffError != null) return new BridgeResponse { ok = false, error = partyBuffError };
+                        return PartyResponse();
+
+                    case BridgeCommands.PartyAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || PartyBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Party plugin unavailable" };
+                        var partyActionError = PartyBridge.RunAction(req.name, req.memberId ?? 0);
+                        if (partyActionError != null) return new BridgeResponse { ok = false, error = partyActionError };
+                        return PartyResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -441,6 +505,16 @@ namespace RSBot.Core.Bridge
                 ok = true,
                 status = BuildStatus(),
                 protection = ProtectionBridge.GetState?.Invoke()
+            };
+        }
+
+        private static BridgeResponse PartyResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                party = PartyBridge.GetState?.Invoke()
             };
         }
 

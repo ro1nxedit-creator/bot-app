@@ -43,7 +43,7 @@ jobs:
       - name: Verify package contents
         shell: pwsh
         run: |
-          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots', 'OasisBot/Build/RSBot.Core.dll', 'OasisBot/Build/Data/Plugins/RSBot.General.dll', 'OasisBot/Build/Data/Plugins/RSBot.Skills.dll', 'OasisBot/Build/Data/Plugins/RSBot.Protection.dll', 'OasisBot/Build/Data/Bots/RSBot.Training.dll')
+          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots', 'OasisBot/Build/RSBot.Core.dll', 'OasisBot/Build/Data/Plugins/RSBot.General.dll', 'OasisBot/Build/Data/Plugins/RSBot.Skills.dll', 'OasisBot/Build/Data/Plugins/RSBot.Protection.dll', 'OasisBot/Build/Data/Plugins/RSBot.Party.dll', 'OasisBot/Build/Data/Bots/RSBot.Training.dll')
           foreach ($path in $required) {
             if (-not (Test-Path $path)) { throw "Missing package component: $path" }
           }
@@ -56,6 +56,7 @@ jobs:
           New-Item -ItemType Directory -Force general-update/Data/Plugins, general-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* general-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll general-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Party.dll general-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Protection.dll general-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll general-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Skills.dll general-update/Data/Plugins/ -Force
@@ -71,6 +72,7 @@ jobs:
           New-Item -ItemType Directory -Force training-update/Data/Bots, training-update/Data/Plugins | Out-Null
           Copy-Item manager-publish/* training-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll training-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Party.dll training-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Protection.dll training-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Bots/RSBot.Training.dll training-update/Data/Bots/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll training-update/Data/Plugins/ -Force
@@ -86,6 +88,7 @@ jobs:
           New-Item -ItemType Directory -Force skills-update/Data/Plugins, skills-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* skills-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll skills-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Party.dll skills-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Protection.dll skills-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Skills.dll skills-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll skills-update/Data/Plugins/ -Force
@@ -101,6 +104,7 @@ jobs:
           New-Item -ItemType Directory -Force protection-update/Data/Plugins, protection-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* protection-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll protection-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Party.dll protection-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Protection.dll protection-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Skills.dll protection-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll protection-update/Data/Plugins/ -Force
@@ -109,6 +113,22 @@ jobs:
         with:
           name: OasisBot-Protection-Update
           path: protection-update/
+          if-no-files-found: error
+      - name: Prepare small Party update
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force party-update/Data/Plugins, party-update/Data/Bots | Out-Null
+          Copy-Item manager-publish/* party-update/ -Recurse -Force
+          Copy-Item OasisBot/Build/RSBot.Core.dll party-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Party.dll party-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll party-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Skills.dll party-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Protection.dll party-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Bots/RSBot.Training.dll party-update/Data/Bots/ -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OasisBot-Party-Update
+          path: party-update/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
