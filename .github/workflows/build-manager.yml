@@ -1,0 +1,34 @@
+name: Build Manager Only
+on:
+  push:
+    paths:
+      - 'Manager/**'
+      - '.github/workflows/build-manager.yml'
+  pull_request:
+    paths:
+      - 'Manager/**'
+      - '.github/workflows/build-manager.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish manager only
+        run: dotnet publish Manager/OasisBot.Manager.csproj -c Release -r win-x64 --self-contained false -o manager-publish
+      - name: Check manager files
+        shell: pwsh
+        run: |
+          foreach ($file in @('OasisBot-Manager.exe', 'OasisBot-Manager.dll', 'OasisBot-Manager.deps.json', 'OasisBot-Manager.runtimeconfig.json', 'Wpf.Ui.dll')) {
+            if (-not (Test-Path "manager-publish/$file")) { throw "Missing $file" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OasisBot-Manager-Only
+          path: manager-publish/
+          if-no-files-found: error

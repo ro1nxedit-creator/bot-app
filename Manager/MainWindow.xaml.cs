@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Forms.Integration;
 using System.Windows.Threading;
 using OasisBot.Manager.Services;
+using OasisBot.Manager.Views;
 using Forms = System.Windows.Forms;
 
 namespace OasisBot.Manager
@@ -28,6 +29,9 @@ namespace OasisBot.Manager
         private readonly Dictionary<string, Process> processes = new Dictionary<string, Process>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, IntPtr> embeddedWindows = new Dictionary<string, IntPtr>(StringComparer.OrdinalIgnoreCase);
         private uint attachedBotThread;
+        private readonly Dictionary<string, WindowsFormsHost> botHosts = new Dictionary<string, WindowsFormsHost>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, AccountDashboard> dashboards = new Dictionary<string, AccountDashboard>(StringComparer.OrdinalIgnoreCase);
+        private bool dashboardMode;
         private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
         private readonly string botDir = ProfileService.GetBotDirectory();
         private readonly DispatcherTimer statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
@@ -65,7 +69,15 @@ namespace OasisBot.Manager
                 processes[profile] = process;
                 var panel = new Forms.Panel { Dock = Forms.DockStyle.Fill, BackColor = System.Drawing.Color.FromArgb(16, 22, 37) };
                 var host = new WindowsFormsHost { Child = panel };
-                var tab = new TabItem { Header = profile, Content = host, Tag = profile };
+                var dashboard = new AccountDashboard(profile) { Visibility = dashboardMode ? Visibility.Visible : Visibility.Collapsed };
+                host.Visibility = dashboardMode ? Visibility.Collapsed : Visibility.Visible;
+                dashboard.CommandRequested += start => SendBotCommand(profile, start);
+                botHosts[profile] = host;
+                dashboards[profile] = dashboard;
+                var content = new Grid();
+                content.Children.Add(host);
+                content.Children.Add(dashboard);
+                var tab = new TabItem { Header = profile, Content = content, Tag = profile };
                 Tabs.Items.Add(tab); Tabs.SelectedItem = tab;
                 Message.Text = "Starting " + profile + "… wait for OasisBot to finish loading.";
                 // The bot can show a splash screen before its main window. Only embed the actual Main form.
@@ -131,7 +143,7 @@ namespace OasisBot.Manager
         // process. Attach only the selected bot's input queue while we are active.
         private void UpdateInputAttachment()
         {
-            if (closing || !IsActive || !(Tabs.SelectedItem is TabItem selected) ||
+            if (closing || dashboardMode || !IsActive || !(Tabs.SelectedItem is TabItem selected) ||
                 !(selected.Tag is string profile) || !embeddedWindows.TryGetValue(profile, out var window))
             {
                 DetachInput();
@@ -169,12 +181,14 @@ namespace OasisBot.Manager
                 if (process.HasExited)
                 {
                     AccountStatus.Text = profile + " • Bot process exited";
+                    dashboards[profile].SetStatus(null, "Bot process exited");
                     return;
                 }
                 int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
                 if (port == 0)
                 {
                     AccountStatus.Text = profile + " • Waiting for local bridge";
+                    dashboards[profile].SetStatus(null, "Waiting for local bridge");
                     return;
                 }
                 var response = await new BridgeClient(port).GetStatusAsync();
@@ -185,8 +199,10 @@ namespace OasisBot.Manager
                     !string.Equals(status.profile, profile, StringComparison.OrdinalIgnoreCase))
                 {
                     AccountStatus.Text = profile + " • Bridge unavailable or identity mismatch";
+                    dashboards[profile].SetStatus(null, "Bridge unavailable or identity mismatch");
                     return;
                 }
+                dashboards[profile].SetStatus(status, status.online ? "Online • " + (status.server ?? "") : "Offline • waiting for character");
                 string character = string.IsNullOrWhiteSpace(status.character) ? "No character" : status.character;
                 AccountStatus.Text = $"{profile} • {character} • {(status.online ? "Online" : "Offline")} • " +
                     $"Bot: {(status.botRunning ? "Running" : "Stopped")} • Lv {status.level} • HP {status.hp}/{status.hpMax} • MP {status.mp}/{status.mpMax}";
@@ -194,9 +210,53 @@ namespace OasisBot.Manager
             catch (Exception)
             {
                 if (!closing && ReferenceEquals(Tabs.SelectedItem, selected))
+                {
                     AccountStatus.Text = profile + " • Unable to read status";
+                    dashboards[profile].SetStatus(null, "Unable to read status");
+                }
             }
             finally { polling = false; }
+        }
+
+        private void Dashboard_Click(object sender, RoutedEventArgs e) => SetDashboardMode(true);
+        private void Original_Click(object sender, RoutedEventArgs e) => SetDashboardMode(false);
+        private void SetDashboardMode(bool custom)
+        {
+            dashboardMode = custom;
+            DetachInput();
+            foreach (var item in botHosts) item.Value.Visibility = custom ? Visibility.Collapsed : Visibility.Visible;
+            foreach (var item in dashboards) item.Value.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+            UpdateInputAttachment();
+        }
+
+        private async void SendBotCommand(string profile, bool start)
+        {
+            if (!dashboards.TryGetValue(profile, out var dashboard) || !processes.TryGetValue(profile, out var process)) return;
+            dashboard.SetBusy(true);
+            try
+            {
+                if (process.HasExited) { dashboard.SetResult("Bot process has exited."); return; }
+                var port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
+                if (port == 0) { dashboard.SetResult("Bridge is not available."); return; }
+                var bridge = new BridgeClient(port);
+                var check = await bridge.GetStatusAsync();
+                var status = check?.status;
+                if (check?.ok != true || status == null || status.pid != process.Id ||
+                    !string.Equals(status.profile, profile, StringComparison.OrdinalIgnoreCase))
+                { dashboard.SetResult("Bridge identity mismatch. Command not sent."); return; }
+                if (start && (!status.online || !status.ready || string.IsNullOrWhiteSpace(status.botbase)))
+                { dashboard.SetResult("Connect a character and select a botbase before starting."); return; }
+                if (start == status.botRunning)
+                { dashboard.SetResult(start ? "Bot is already running." : "Bot is already stopped."); return; }
+                var result = start ? await bridge.StartBotAsync() : await bridge.StopBotAsync();
+                if (result?.ok != true) { dashboard.SetResult("Command failed: " + (result?.error ?? "no response")); return; }
+                if (result.status?.pid != process.Id || !string.Equals(result.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
+                { dashboard.SetResult("Response identity mismatch; check the original bot window."); return; }
+                dashboard.SetStatus(result.status, result.status.online ? "Online" : "Offline");
+                dashboard.SetResult(result.status.botRunning == start ? (start ? "Bot started." : "Bot stopped.") : "Command returned, but the bot did not change state. Check the original bot window.");
+            }
+            catch (Exception ex) { dashboard.SetResult("Command failed: " + ex.Message); }
+            finally { dashboard.SetBusy(false); }
         }
 
         [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc callback, IntPtr param);

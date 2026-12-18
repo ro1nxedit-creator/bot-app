@@ -11,3 +11,9 @@ Push the branch to GitHub and run **Build Windows** under Actions. Download and 
 The manager polls the selected account status after checking the bridge process ID and profile. This is not authentication; other local applications may connect to the bridge. The bridge listens only on loopback on an OS-selected port; discovery files are in `User/<profile>/`. Do not expose it to the network. This first version is experimental: embedding cross-process windows can fail or affect dialogs, focus and scaling. It has not been validated with a real game. Mobile control, LAN access, updates and native manager controls are not implemented yet.
 
 Upstream OasisBot revision: `84fc7e6d4bdf511b911ee4106aa0d27577ca85a6`; SDUI revision: `a965d1943ba19e66171d82bab507f788f8d13f72`.
+
+## Manager-only updates
+
+The **Build Manager Only** GitHub Actions workflow publishes `OasisBot-Manager-Only`. With the manager and bots closed, back up your installation first, then extract **all** files in that artifact into the existing OasisBot folder and allow replacement. Do not delete or replace `User/`. This is a manager-only package, not an automatic updater; it requires a previously installed compatible build of OasisBot with the bridge and the x64 .NET 8 Desktop Runtime. If OasisBot/bridge code changes, use a compatible full Windows build instead.
+
+The new dashboard offers character status and basic Start/Stop for the selected profile. The **Original bot** view retains the full original interface; other custom controls have not yet been implemented. Window embedding and dashboard actions still need testing on Windows with live accounts.
