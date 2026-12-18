@@ -17,7 +17,9 @@ namespace OasisBot.Manager
     {
         [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetParent(IntPtr child, IntPtr parent);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
-        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll", SetLastError = true)] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll")] static extern IntPtr GetWindowDpiAwarenessContext(IntPtr hwnd);
+        [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] static extern bool AreDpiAwarenessContextsEqual(IntPtr first, IntPtr second);
         [DllImport("user32.dll")] static extern bool MoveWindow(IntPtr hwnd, int x, int y, int width, int height, bool repaint);
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int command);
         private readonly Dictionary<string, Process> processes = new Dictionary<string, Process>(StringComparer.OrdinalIgnoreCase);
@@ -70,9 +72,35 @@ namespace OasisBot.Manager
                     if (hwnd != IntPtr.Zero) break;
                 }
                 if (hwnd == IntPtr.Zero) { Message.Text = "Could not embed the bot window. Check OasisBot for dialogs or startup errors."; return; }
-                int style = GetWindowLong(hwnd, -16); originalStyles[hwnd] = style;
-                SetParent(hwnd, panel.Handle);
-                SetWindowLong(hwnd, -16, (style & ~unchecked((int)0x80C00000)) | 0x40000000);
+                var panelHandle = panel.Handle;
+                var botDpi = GetWindowDpiAwarenessContext(hwnd);
+                var hostDpi = GetWindowDpiAwarenessContext(panelHandle);
+                if (botDpi == IntPtr.Zero || hostDpi == IntPtr.Zero || !AreDpiAwarenessContextsEqual(botDpi, hostDpi))
+                {
+                    Message.Text = "Cannot safely embed: the bot and manager use different Windows DPI settings. The bot remains in its own window.";
+                    return;
+                }
+                int style = GetWindowLong(hwnd, -16);
+                Marshal.SetLastPInvokeError(0);
+                var previousParent = SetParent(hwnd, panelHandle);
+                int parentError = Marshal.GetLastPInvokeError();
+                if (previousParent == IntPtr.Zero && parentError != 0)
+                {
+                    Message.Text = "Could not embed the bot (Windows error " + parentError + "). The bot remains in its own window.";
+                    return;
+                }
+                Marshal.SetLastPInvokeError(0);
+                int previousStyle = SetWindowLong(hwnd, -16, (style & ~unchecked((int)0x80C00000)) | 0x40000000);
+                int styleError = Marshal.GetLastPInvokeError();
+                if (previousStyle == 0 && styleError != 0)
+                {
+                    SetParent(hwnd, previousParent);
+                    SetWindowLong(hwnd, -16, style);
+                    ShowWindow(hwnd, 5);
+                    Message.Text = "Could not embed the bot (Windows error " + styleError + "). The bot remains in its own window.";
+                    return;
+                }
+                originalStyles[hwnd] = style;
                 void ResizeBot() { if (!panel.IsDisposed) MoveWindow(hwnd, 0, 0, panel.ClientSize.Width, panel.ClientSize.Height, true); }
                 panel.Resize += (s, args) => ResizeBot();
                 ResizeBot(); ShowWindow(hwnd, 5);
