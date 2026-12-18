@@ -13,6 +13,7 @@
             <ui:Button x:Name="DashboardButton" Content="Dashboard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Dashboard_Click" />
             <ui:Button x:Name="GeneralButton" Content="General" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="General_Click" />
             <ui:Button x:Name="TrainingButton" Content="Training" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Training_Click" />
+            <ui:Button x:Name="SkillsButton" Content="Skills" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Skills_Click" />
             <ui:Button x:Name="OriginalButton" Content="Original bot" Appearance="Primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Click="Original_Click" />
           </StackPanel>
           <Border DockPanel.Dock="Bottom" Background="#19283B" CornerRadius="10" Padding="12" VerticalAlignment="Bottom">

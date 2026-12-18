@@ -271,6 +271,70 @@ namespace RSBot.Core.Bridge
                         if (trainingActionError != null) return new BridgeResponse { ok = false, error = trainingActionError };
                         return TrainingResponse();
 
+                    case BridgeCommands.GetSkills:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (SkillsBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Skills plugin unavailable" };
+                        return SkillsResponse();
+
+                    case BridgeCommands.SetSkills:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || SkillsBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Skills plugin unavailable" };
+                        var skillsOptionError = SkillsBridge.SetOption(req.name, req.value.Value);
+                        if (skillsOptionError != null) return new BridgeResponse { ok = false, error = skillsOptionError };
+                        return SkillsResponse();
+
+                    case BridgeCommands.SetSkillsNumber:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || SkillsBridge.SetNumber == null)
+                            return new BridgeResponse { ok = false, error = "Value or Skills plugin unavailable" };
+                        var skillsNumberError = SkillsBridge.SetNumber(req.name, req.number.Value);
+                        if (skillsNumberError != null) return new BridgeResponse { ok = false, error = skillsNumberError };
+                        return SkillsResponse();
+
+                    case BridgeCommands.SetSkillsSkill:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || req.number.Value < 0 || req.number.Value > uint.MaxValue || decimal.Truncate(req.number.Value) != req.number.Value || SkillsBridge.SetSkill == null)
+                            return new BridgeResponse { ok = false, error = "Skill or Skills plugin unavailable" };
+                        var skillsSkillError = SkillsBridge.SetSkill(req.name, (uint)req.number.Value);
+                        if (skillsSkillError != null) return new BridgeResponse { ok = false, error = skillsSkillError };
+                        return SkillsResponse();
+
+                    case BridgeCommands.SetSkillsList:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || !req.rarityIndex.HasValue || req.skillIds == null || req.skillIds.Any(id => id < 0) || SkillsBridge.SetList == null)
+                            return new BridgeResponse { ok = false, error = "Skill list or Skills plugin unavailable" };
+                        var skillsListError = SkillsBridge.SetList(req.name, req.rarityIndex.Value, req.skillIds.Select(id => (uint)id).ToArray());
+                        if (skillsListError != null) return new BridgeResponse { ok = false, error = skillsListError };
+                        return SkillsResponse();
+
+                    case BridgeCommands.SkillsAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || !req.number.HasValue || req.number.Value < 0 || req.number.Value > uint.MaxValue || decimal.Truncate(req.number.Value) != req.number.Value || SkillsBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Skills plugin unavailable" };
+                        var skillsActionError = SkillsBridge.RunAction(req.name, (uint)req.number.Value, req.memberId ?? 0);
+                        if (skillsActionError != null) return new BridgeResponse { ok = false, error = skillsActionError };
+                        return SkillsResponse();
+
+                    case BridgeCommands.GetSkillIcons:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (req.iconKeys == null || SkillsBridge.GetIcons == null)
+                            return new BridgeResponse { ok = false, error = "Icons or Skills plugin unavailable" };
+                        return new BridgeResponse
+                        {
+                            ok = true,
+                            status = BuildStatus(),
+                            skillIcons = SkillsBridge.GetIcons(req.iconKeys)
+                        };
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -314,6 +378,16 @@ namespace RSBot.Core.Bridge
                 status = BuildStatus(),
                 general = BuildGeneral(),
                 clientTypes = Enum.GetNames(typeof(GameClientType))
+            };
+        }
+
+        private static BridgeResponse SkillsResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                skills = SkillsBridge.GetState?.Invoke()
             };
         }
 

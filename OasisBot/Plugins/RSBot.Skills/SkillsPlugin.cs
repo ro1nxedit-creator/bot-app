@@ -1,4 +1,5 @@
-﻿using RSBot.Core.Plugins;
+﻿using RSBot.Core.Bridge;
+using RSBot.Core.Plugins;
 using RSBot.Skills.Subscriber;
 
 namespace RSBot.Skills
@@ -14,6 +15,7 @@ namespace RSBot.Skills
             Instance = this;
             Manager = new SkillsManager();
             LoadCharacterSubscriber.SubscribeEvents();
+            SkillsBridgeIntegration.Register();
         }
 
         public void OnLoadCharacter() { }

@@ -2,11 +2,13 @@
 // Manager <-> OasisBot Bridge
 // كل رسالة JSON سطر واحد منتهي بـ \n
 
+using System.Collections.Generic;
+
 namespace RSBot.Core.Bridge
 {
     public static class BridgeProtocol
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
     }
 
     /// <summary>
@@ -38,6 +40,13 @@ namespace RSBot.Core.Bridge
         public const string SetTrainingMode = "setTrainingMode";
         public const string SetTrainingAvoidance = "setTrainingAvoidance";
         public const string TrainingAction = "trainingAction";
+        public const string GetSkills = "getSkills";
+        public const string SetSkills = "setSkills";
+        public const string SetSkillsNumber = "setSkillsNumber";
+        public const string SetSkillsSkill = "setSkillsSkill";
+        public const string SetSkillsList = "setSkillsList";
+        public const string SkillsAction = "skillsAction";
+        public const string GetSkillIcons = "getSkillIcons";
         public const string Shutdown = "shutdown";
     }
 
@@ -60,6 +69,10 @@ namespace RSBot.Core.Bridge
         public int? region { get; set; }
         public int? radius { get; set; }
         public int? areaIndex { get; set; }
+        public int? rarityIndex { get; set; }
+        public int[] skillIds { get; set; }
+        public string[] iconKeys { get; set; }
+        public uint? memberId { get; set; }
     }
 
     /// <summary>
@@ -175,6 +188,100 @@ namespace RSBot.Core.Bridge
         public string lastActionMessage { get; set; }
     }
 
+    public class SkillInfo
+    {
+        public uint id { get; set; }
+        public string name { get; set; }
+        public byte level { get; set; }
+        public string group { get; set; }
+        public int masteryId { get; set; }
+        public bool isLowLevel { get; set; }
+        public bool isAttack { get; set; }
+        public bool isPassive { get; set; }
+        public bool isImbue { get; set; }
+        public bool enabled { get; set; }
+        public bool canBeCasted { get; set; }
+        public int overlap { get; set; }
+        public string iconKey { get; set; }
+    }
+
+    public class SkillChoice
+    {
+        public uint id { get; set; }
+        public string name { get; set; }
+        public byte level { get; set; }
+    }
+
+    public class SkillListInfo
+    {
+        public int rarityIndex { get; set; }
+        public string label { get; set; }
+        public uint[] skillIds { get; set; }
+    }
+
+    public class MasteryChoice
+    {
+        public uint id { get; set; }
+        public string nameCode { get; set; }
+        public string name { get; set; }
+        public byte level { get; set; }
+    }
+
+    public class PartyMemberInfo
+    {
+        public uint memberId { get; set; }
+        public string name { get; set; }
+        public bool spawned { get; set; }
+    }
+
+    public class ActiveBuffInfo
+    {
+        public uint id { get; set; }
+        public string name { get; set; }
+        public byte level { get; set; }
+        public string iconKey { get; set; }
+    }
+
+    public class SkillsSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public SkillInfo[] knownSkills { get; set; }
+        public SkillListInfo[] attackLists { get; set; }
+        public uint[] buffs { get; set; }
+        public SkillChoice[] imbueSkills { get; set; }
+        public SkillChoice[] resurrectionSkills { get; set; }
+        public SkillChoice[] teleportSkills { get; set; }
+        public uint imbueSkillId { get; set; }
+        public uint resurrectionSkillId { get; set; }
+        public uint teleportSkillId { get; set; }
+        public MasteryChoice[] masteries { get; set; }
+        public string selectedMastery { get; set; }
+        public PartyMemberInfo[] partyMembers { get; set; }
+        public ActiveBuffInfo[] activeBuffs { get; set; }
+        public bool useSkillsInOrder { get; set; }
+        public bool useDefaultAttack { get; set; }
+        public bool doNotAttack { get; set; }
+        public bool castBuffsBetweenAttacks { get; set; }
+        public bool castBuffsDuringWalkBack { get; set; }
+        public bool castBuffsInTowns { get; set; }
+        public bool useTeleportSkill { get; set; }
+        public bool warlockMode { get; set; }
+        public bool acceptResurrection { get; set; }
+        public bool resurrectPartyMembers { get; set; }
+        public int resDelaySeconds { get; set; }
+        public int resRadius { get; set; }
+        public bool autoLearnMastery { get; set; }
+        public bool learnMasteryWhenBotStopped { get; set; }
+        public int masteryGap { get; set; }
+        public bool showAttacks { get; set; }
+        public bool showBuffs { get; set; }
+        public bool hideLowerLevelSkills { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class GeneralBridgeState
     {
         public bool ClientRunning { get; set; }
@@ -187,6 +294,8 @@ namespace RSBot.Core.Bridge
     {
         public GeneralSettings general { get; set; }
         public TrainingSettings training { get; set; }
+        public SkillsSettings skills { get; set; }
+        public Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
         public BridgeStatus status { get; set; }

@@ -1,4 +1,5 @@
 using RSBot.Core;
+using RSBot.Core.Bridge;
 using RSBot.Core.Client.ReferenceObjects;
 using RSBot.Core.Components;
 using RSBot.Core.Event;
@@ -14,6 +15,7 @@ using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Button;
 using CheckBox = SDUI.Controls.CheckBox;
 using ListViewExtensions = RSBot.Core.Extensions.ListViewExtensions;
+using SkillInfo = RSBot.Core.Objects.Skill.SkillInfo;
 
 namespace RSBot.Skills.Views;
 
@@ -27,6 +29,7 @@ public partial class Main : DoubleBufferedControl
     {
         InitializeComponent();
         SubscribeEvents();
+        SkillsBridge.RefreshView = RefreshFromBridge;
 
         listAttackingSkills.SmallImageList = ListViewExtensions.StaticImageList;
         listBuffs.SmallImageList = ListViewExtensions.StaticImageList;
@@ -773,7 +776,17 @@ public partial class Main : DoubleBufferedControl
         }
         comboMonsterType.SelectedIndex = 0;
 
-        LoadSkills();
+        _settingsLoaded = false;
+        _loadingSkills = true;
+        try
+        {
+            LoadSkills();
+        }
+        finally
+        {
+            _loadingSkills = false;
+            _settingsLoaded = true;
+        }
 
         listActiveBuffs.Items.Clear();
     }
@@ -855,7 +868,7 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
     private void comboImbue_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (comboImbue.SelectedIndex < 0)
+        if (_loadingSkills || comboImbue.SelectedIndex < 0)
             return;
 
         SkillInfo imbue = null;
@@ -883,7 +896,7 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
     private void comboResurrectionSkill_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (comboResurrectionSkill.SelectedIndex < 0)
+        if (_loadingSkills || comboResurrectionSkill.SelectedIndex < 0)
             return;
 
         SkillInfo skill = null;
@@ -964,7 +977,7 @@ public partial class Main : DoubleBufferedControl
 
     private void comboLearnMastery_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (comboLearnMastery.SelectedIndex < 0)
+        if (_loadingSkills || comboLearnMastery.SelectedIndex < 0)
             return;
 
         var selectedItem = (MasteryComboBoxItem)comboLearnMastery.SelectedItem;
@@ -1063,6 +1076,9 @@ public partial class Main : DoubleBufferedControl
 
     private void comboTeleportSkill_SelectedIndexChanged(object sender, EventArgs e)
     {
+        if (_loadingSkills)
+            return;
+
         if (comboTeleportSkill.SelectedItem is not TeleportSkillComboBoxItem comboItem)
             return;
 
@@ -1078,7 +1094,40 @@ public partial class Main : DoubleBufferedControl
     {
         _settingsLoaded = false;
         LoadSettings();
-        _settingsLoaded = true;
+        _loadingSkills = true;
+        try
+        {
+            if (Game.Player != null)
+                LoadSkills();
+        }
+        finally
+        {
+            _loadingSkills = false;
+            _settingsLoaded = true;
+        }
+    }
+
+    private void RefreshFromBridge()
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new System.Action(RefreshFromBridge));
+            return;
+        }
+
+        _settingsLoaded = false;
+        _loadingSkills = true;
+        try
+        {
+            LoadSettings();
+            if (Game.Player != null)
+                LoadSkills();
+        }
+        finally
+        {
+            _loadingSkills = false;
+            _settingsLoaded = true;
+        }
     }
 
     private class MasteryComboBoxItem
@@ -1108,6 +1157,7 @@ public partial class Main : DoubleBufferedControl
     private readonly object _lock;
     private MasteryComboBoxItem _selectedMastery;
     private bool _settingsLoaded;
+    private bool _loadingSkills;
 
     #endregion Fields
 }
