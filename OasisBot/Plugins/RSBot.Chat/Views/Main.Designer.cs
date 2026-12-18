@@ -16,6 +16,7 @@
             if (disposing && (components != null))
             {
                 components.Dispose();
+                RSBot.Core.Bridge.ChatBridge.RefreshView = null;
             }
             base.Dispose(disposing);
         }

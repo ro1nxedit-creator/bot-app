@@ -2,9 +2,12 @@
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Forms;
+using RSBot.Core;
 using RSBot.Core.Event;
+using RSBot.Core.Bridge;
 using RSBot.Core.Objects;
 using SDUI.Controls;
+using Action = System.Action;
 
 namespace RSBot.Chat.Views;
 
@@ -14,12 +17,81 @@ public partial class Main : DoubleBufferedControl
     public Main()
     {
         InitializeComponent();
+        ChatBridge.RefreshView = RefreshFromBridge;
         SubscribeEvents();
+    }
+
+    public void RefreshFromBridge()
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new Action(RefreshFromBridge));
+            return;
+        }
+
+        if (PlayerConfig.IsLoaded && !txtRecievePrivate.Focused)
+            txtRecievePrivate.Text = PlayerConfig.Profile.LastWhisper ?? string.Empty;
+    }
+
+    public void ClearAllFromBridge()
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new Action(ClearAllFromBridge));
+            return;
+        }
+
+        txtAll.ResetText();
+        txtPrivate.ResetText();
+        txtParty.ResetText();
+        txtGuild.ResetText();
+        txtUnion.ResetText();
+        txtAcademy.ResetText();
+        txtGlobal.ResetText();
+        txtStall.ResetText();
+        UniqueText.ResetText();
+    }
+
+    public void ClearChannelFromBridge(string channel)
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new Action<string>(ClearChannelFromBridge), channel);
+            return;
+        }
+
+        var box = channel?.ToLowerInvariant() switch
+        {
+            "all" => txtAll,
+            "private" => txtPrivate,
+            "party" => txtParty,
+            "guild" => txtGuild,
+            "union" => txtUnion,
+            "academy" => txtAcademy,
+            "global" => txtGlobal,
+            "stall" => txtStall,
+            "unique" => UniqueText,
+            _ => null
+        };
+        box?.ResetText();
+    }
+
+    public void AppendUnique(string message)
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new Action<string>(AppendUnique), message);
+            return;
+        }
+
+        UniqueText.Write(message);
+        ChatBridgeIntegration.RecordUnique(message);
     }
 
     private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnMessageReceived", AppendMessage);
+        EventManager.SubscribeEvent("OnEnterGame", new Action(RefreshFromBridge));
     }
 
     /// <summary>
@@ -48,6 +120,7 @@ public partial class Main : DoubleBufferedControl
             return;
         }
 
+        ChatBridgeIntegration.RecordMessage(message, sender, type);
         message = $"({sender}): {message}";
 
         switch (type)

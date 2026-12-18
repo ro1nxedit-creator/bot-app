@@ -16,7 +16,7 @@ namespace OasisBot.Manager.Services
     /// </summary>
     public class BridgeClient
     {
-        public const int RequiredProtocolVersion = 10;
+        public const int RequiredProtocolVersion = 11;
         private readonly int _port;
         private readonly string _host = "127.0.0.1";
 
@@ -25,7 +25,7 @@ namespace OasisBot.Manager.Services
             _port = port;
         }
 
-        public async Task<BridgeResponse> SendAsync(string cmd, string name = null, string message = null, int timeoutMs = 3000, string profile = null, int expectedPid = 0, bool? value = null, decimal? number = null, float? x = null, float? y = null, int? region = null, int? radius = null, int? areaIndex = null, int? rarityIndex = null, int[] skillIds = null, string[] iconKeys = null, uint? memberId = null, string[] names = null, int? slot = null, int? mapId = null, ItemsFilter itemsFilter = null, ItemShoppingEntryInfo[] itemsShopping = null)
+        public async Task<BridgeResponse> SendAsync(string cmd, string name = null, string message = null, int timeoutMs = 3000, string profile = null, int expectedPid = 0, bool? value = null, decimal? number = null, float? x = null, float? y = null, int? region = null, int? radius = null, int? areaIndex = null, int? rarityIndex = null, int[] skillIds = null, string[] iconKeys = null, uint? memberId = null, string[] names = null, int? slot = null, int? mapId = null, ItemsFilter itemsFilter = null, ItemShoppingEntryInfo[] itemsShopping = null, string receiver = null)
         {
             if (_port <= 0)
                 return new BridgeResponse { ok = false, error = "Bridge port not set" };
@@ -42,7 +42,7 @@ namespace OasisBot.Manager.Services
                 using var reader = new StreamReader(stream, Encoding.UTF8);
                 using var writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
 
-                var req = new BridgeRequest { cmd = cmd, name = name, message = message, profile = profile, expectedPid = expectedPid, value = value, number = number, x = x, y = y, region = region, radius = radius, areaIndex = areaIndex, rarityIndex = rarityIndex, skillIds = skillIds, iconKeys = iconKeys, memberId = memberId, names = names, slot = slot, mapId = mapId, itemsFilter = itemsFilter, itemsShopping = itemsShopping };
+                var req = new BridgeRequest { cmd = cmd, name = name, message = message, profile = profile, expectedPid = expectedPid, value = value, number = number, x = x, y = y, region = region, radius = radius, areaIndex = areaIndex, rarityIndex = rarityIndex, skillIds = skillIds, iconKeys = iconKeys, memberId = memberId, names = names, slot = slot, mapId = mapId, itemsFilter = itemsFilter, itemsShopping = itemsShopping, receiver = receiver };
                 var json = JsonConvert.SerializeObject(req);
                 await writer.WriteLineAsync(json);
 
@@ -82,7 +82,7 @@ namespace OasisBot.Manager.Services
         public Task<BridgeResponse> SetSkillsNumberAsync(string profile, int pid, string name, decimal number) => SendAsync("setSkillsNumber", name: name, profile: profile, expectedPid: pid, number: number);
         public Task<BridgeResponse> SetSkillsSkillAsync(string profile, int pid, string name, uint skillId) => SendAsync("setSkillsSkill", name: name, profile: profile, expectedPid: pid, number: skillId);
         public Task<BridgeResponse> SetSkillsListAsync(string profile, int pid, string name, int rarityIndex, uint[] skillIds) => SendAsync("setSkillsList", name: name, profile: profile, expectedPid: pid, rarityIndex: rarityIndex, skillIds: skillIds.Select(id => checked((int)id)).ToArray());
-        public Task<BridgeResponse> SkillsActionAsync(string profile, int pid, string action, uint skillId, uint? memberId = null, string[] names = null, int? slot = null, int? mapId = null, ItemsFilter itemsFilter = null, ItemShoppingEntryInfo[] itemsShopping = null) => SendAsync("skillsAction", name: action, profile: profile, expectedPid: pid, number: skillId, memberId: memberId);
+        public Task<BridgeResponse> SkillsActionAsync(string profile, int pid, string action, uint skillId, uint? memberId = null, string[] names = null, int? slot = null, int? mapId = null, ItemsFilter itemsFilter = null, ItemShoppingEntryInfo[] itemsShopping = null, string receiver = null) => SendAsync("skillsAction", name: action, profile: profile, expectedPid: pid, number: skillId, memberId: memberId);
         public Task<BridgeResponse> GetSkillIconsAsync(string profile, int pid, string[] iconKeys) => SendAsync("getSkillIcons", profile: profile, expectedPid: pid, iconKeys: iconKeys);
         public Task<BridgeResponse> GetProtectionAsync(string profile, int pid) => SendAsync("getProtection", profile: profile, expectedPid: pid);
         public Task<BridgeResponse> SetProtectionAsync(string profile, int pid, string name, bool value) => SendAsync("setProtection", name: name, profile: profile, expectedPid: pid, value: value);
@@ -115,6 +115,9 @@ namespace OasisBot.Manager.Services
         public Task<BridgeResponse> GetStatisticsAsync(string profile, int pid) => SendAsync("getStatistics", profile: profile, expectedPid: pid);
         public Task<BridgeResponse> SetStatisticsAsync(string profile, int pid, string name, bool value) => SendAsync("setStatistics", name: name, profile: profile, expectedPid: pid, value: value);
         public Task<BridgeResponse> StatisticsActionAsync(string profile, int pid, string action, string statisticName = null) => SendAsync("statisticsAction", name: action, message: statisticName, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> GetChatAsync(string profile, int pid) => SendAsync("getChat", profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SendChatAsync(string profile, int pid, string channel, string message, string receiver = null) => SendAsync("sendChat", name: channel, message: message, receiver: receiver, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> ChatActionAsync(string profile, int pid, string action, string channel = null) => SendAsync("chatAction", name: action, message: channel, profile: profile, expectedPid: pid);
         public Task<BridgeResponse> PingAsync() => SendAsync("ping");
         public Task<BridgeResponse> GetStatusAsync() => SendAsync("getStatus");
         public Task<BridgeResponse> StartBotAsync() => SendAsync("startBot");

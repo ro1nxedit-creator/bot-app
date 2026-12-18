@@ -15,6 +15,7 @@ namespace RSBot.Chat
             Manager = new ChatManager();
 
             CLIManager.Register(new ChatCLICommand());
+            ChatBridgeIntegration.Register();
         }
 
         public void OnLoadCharacter() { }

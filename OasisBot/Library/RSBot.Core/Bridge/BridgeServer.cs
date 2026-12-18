@@ -621,6 +621,31 @@ namespace RSBot.Core.Bridge
                         if (statisticsActionError != null) return new BridgeResponse { ok = false, error = statisticsActionError };
                         return StatisticsResponse();
 
+                    case BridgeCommands.GetChat:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (ChatBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Chat plugin unavailable" };
+                        return ChatResponse();
+
+                    case BridgeCommands.SendChat:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (ChatBridge.Send == null)
+                            return new BridgeResponse { ok = false, error = "Chat plugin unavailable" };
+                        var chatSendError = ChatBridge.Send(req.name, req.message ?? string.Empty, req.receiver);
+                        if (chatSendError != null) return new BridgeResponse { ok = false, error = chatSendError };
+                        return ChatResponse();
+
+                    case BridgeCommands.ChatAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || ChatBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Chat plugin unavailable" };
+                        var chatActionError = ChatBridge.RunAction(req.name, req.message ?? string.Empty);
+                        if (chatActionError != null) return new BridgeResponse { ok = false, error = chatActionError };
+                        return ChatResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -716,6 +741,16 @@ namespace RSBot.Core.Bridge
                 status = BuildStatus(),
                 map = MapBridge.GetState?.Invoke(),
                 mapImage = mapImage
+            };
+        }
+
+        private static BridgeResponse ChatResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                chat = ChatBridge.GetState?.Invoke()
             };
         }
 

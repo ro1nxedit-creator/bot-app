@@ -8,7 +8,7 @@ namespace RSBot.Core.Bridge
 {
     public static class BridgeProtocol
     {
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
     }
 
     /// <summary>
@@ -24,6 +24,8 @@ namespace RSBot.Core.Bridge
         public const string GetBotbases = "getBotbases";
         public const string GetLogs = "getLogs";
         public const string SendChat = "sendChat";
+        public const string GetChat = "getChat";
+        public const string ChatAction = "chatAction";
         public const string GetCharacter = "getCharacter";
         public const string GetGeneral = "getGeneral";
         public const string SetGeneral = "setGeneral";
@@ -91,6 +93,7 @@ namespace RSBot.Core.Bridge
         public string cmd { get; set; }
         public string name { get; set; }
         public string message { get; set; }
+        public string receiver { get; set; }
         public string profile { get; set; }
         public int expectedPid { get; set; }
         public bool? value { get; set; }
@@ -633,6 +636,38 @@ namespace RSBot.Core.Bridge
         public string lastActionMessage { get; set; }
     }
 
+    public class ChatMessageInfo
+    {
+        public long sequence { get; set; }
+        public long timestamp { get; set; }
+        public string channel { get; set; }
+        public string sender { get; set; }
+        public string message { get; set; }
+        public string text { get; set; }
+    }
+
+    public class ChatChannelInfo
+    {
+        public string key { get; set; }
+        public string name { get; set; }
+        public bool canSend { get; set; }
+        public int totalCount { get; set; }
+        public bool truncated { get; set; }
+        public ChatMessageInfo[] messages { get; set; }
+    }
+
+    public class ChatSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public string character { get; set; }
+        public string lastWhisper { get; set; }
+        public long timestamp { get; set; }
+        public ChatChannelInfo[] channels { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class StatisticInfo
     {
         public string name { get; set; }
@@ -752,6 +787,7 @@ namespace RSBot.Core.Bridge
         public string mapImage { get; set; }
         public string mapFrameToken { get; set; }
         public StatisticsSettings statistics { get; set; }
+        public ChatSettings chat { get; set; }
         public Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
