@@ -13,7 +13,9 @@ namespace OasisBot.Manager.Views
         public GeneralPage(string profile) { InitializeComponent(); ProfileLabel.Text = "Profile: " + profile; IsEnabled = false; }
         public void SetSettings(GeneralSettings settings)
         {
+            bool wasAvailable = available;
             available = settings != null;
+            if (available && !wasAvailable) Result.Text = "Connected. Changes are saved to this profile.";
             if (settings != null && !busy)
             {
                 AutoLogin.IsChecked = settings.autoLogin;
