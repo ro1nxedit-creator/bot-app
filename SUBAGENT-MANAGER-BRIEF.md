@@ -2,6 +2,22 @@
 
 > انسخ الملف ده وأرسله للإيجنت اللي هتشتغل معاه. المطلوب منه شغل فعلي على المشروع، مش مجرد اقتراحات أو صورة للتصميم. تقدر تناقشه وتغيّر معاه شكل الواجهة براحتك. الملف ده بيوصف الحالة الحالية؛ راجع الكود قبل أي تنفيذ لأن المشروع ممكن يكون اتغير.
 
+## مكان السورس والفرع المطلوب
+
+- الريبو: https://github.com/ro1nxedit-creator/bot-app
+- فرع الشغل الذي يحتوي المشروع: `arena/2b74b6d7-bot-app`
+- افتح الفرع مباشرة: https://github.com/ro1nxedit-creator/bot-app/tree/arena/2b74b6d7-bot-app
+- مجلد الـManager: https://github.com/ro1nxedit-creator/bot-app/tree/arena/2b74b6d7-bot-app/Manager
+- مجلد البريدج: https://github.com/ro1nxedit-creator/bot-app/tree/arena/2b74b6d7-bot-app/OasisBot/Library/RSBot.Core/Bridge
+
+**مهم:** لا تعتمد على الفرع الافتراضي `main`؛ قد لا يحتوي على مجلدات المشروع المذكورة. قبل ما تقول إن الملفات ناقصة، تأكد إنك فاتح فرع الشغل أعلاه. لو محتاج نسخة محلية جديدة من هذا الفرع:
+
+```bash
+git clone --branch arena/2b74b6d7-bot-app --single-branch https://github.com/ro1nxedit-creator/bot-app.git
+```
+
+لو الريبو خاص، استخدم وصول GitHub المتاح في بيئتك؛ لا تطلب مني كلمات مرور أو رموز وصول في المحادثة.
+
 ---
 
 أنت مطور C# وWPF ومصمم واجهات. ساعدني أبني **OasisBot Manager** شخصي لإدارة حسابات Silkroad، بواجهة حديثة ومنظمة. أنا مش مبرمج وببني المشروع باستخدام GitHub Actions؛ اشرحلي ببساطة، واكتب الكود والتفاصيل التقنية بنفسك.

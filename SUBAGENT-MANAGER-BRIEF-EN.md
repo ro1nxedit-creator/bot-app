@@ -2,6 +2,22 @@
 
 > Give this file to the agent you want to work with. I want actual project work, not just design suggestions or a mockup. We will discuss the visual design together. This brief describes the current implementation as of its writing; inspect the repository before making assumptions because the code may have changed.
 
+## Repository and required branch
+
+- Repository: https://github.com/ro1nxedit-creator/bot-app
+- Working branch containing this project: `arena/2b74b6d7-bot-app`
+- Open the branch directly: https://github.com/ro1nxedit-creator/bot-app/tree/arena/2b74b6d7-bot-app
+- Manager directory: https://github.com/ro1nxedit-creator/bot-app/tree/arena/2b74b6d7-bot-app/Manager
+- Bridge directory: https://github.com/ro1nxedit-creator/bot-app/tree/arena/2b74b6d7-bot-app/OasisBot/Library/RSBot.Core/Bridge
+
+**Important:** Do not assume the default branch `main` contains the project directories. Before reporting missing files, verify that you are inspecting the working branch above. To clone a fresh copy of that branch:
+
+```bash
+git clone --branch arena/2b74b6d7-bot-app --single-branch https://github.com/ro1nxedit-creator/bot-app.git
+```
+
+If the repository is private, use the GitHub access already available in your environment; do not ask me to share passwords or access tokens in chat.
+
 ---
 
 You are an experienced C# / WPF developer and UI designer. Help me build a personal **OasisBot Manager** for managing Silkroad accounts. I am not a programmer; I build the project using GitHub Actions. Explain things simply and take care of the technical implementation yourself.
