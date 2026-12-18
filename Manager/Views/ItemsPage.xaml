@@ -1,47 +1,47 @@
 <UserControl x:Class="OasisBot.Manager.Views.ItemsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#0C111D" Foreground="#F0F4FF">
+             Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
   <UserControl.Resources>
-    <Style TargetType="Button">
-      <Setter Property="Background" Value="#18243A"/>
-      <Setter Property="Foreground" Value="#E7EEFA"/>
-      <Setter Property="BorderBrush" Value="#2A3A55"/>
+    <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
+      <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="12,8"/>
       <Setter Property="Margin" Value="0,0,7,7"/>
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Background" Value="#2563EB"/>
-      <Setter Property="BorderBrush" Value="#3B82F6"/>
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}"/>
     </Style>
-    <Style TargetType="TextBox">
-      <Setter Property="Background" Value="#101A2B"/>
-      <Setter Property="Foreground" Value="#EEF4FF"/>
-      <Setter Property="CaretBrush" Value="#BFDBFE"/>
-      <Setter Property="BorderBrush" Value="#2A3A55"/>
+    <Style TargetType="TextBox" BasedOn="{StaticResource ModernInput}">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource AccentCyanBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
       <Setter Property="Padding" Value="8,6"/>
     </Style>
-    <Style TargetType="ComboBox">
-      <Setter Property="Background" Value="#101A2B"/>
-      <Setter Property="Foreground" Value="#EEF4FF"/>
-      <Setter Property="BorderBrush" Value="#2A3A55"/>
+    <Style TargetType="ComboBox" BasedOn="{StaticResource ModernCombo}">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
       <Setter Property="Padding" Value="7,5"/>
     </Style>
-    <Style TargetType="CheckBox">
-      <Setter Property="Foreground" Value="#C9D6EA"/>
+    <Style TargetType="CheckBox" BasedOn="{StaticResource ModernCheckBox}">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
       <Setter Property="Margin" Value="0,5,14,5"/>
     </Style>
-    <Style TargetType="DataGridColumnHeader">
-      <Setter Property="Background" Value="#111B2C"/>
-      <Setter Property="Foreground" Value="#9FB3CF"/>
-      <Setter Property="BorderBrush" Value="#24334B"/>
+    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModernDataGridHeader}">
+      <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
       <Setter Property="Padding" Value="8,7"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <DataTemplate x:Key="FilterCheckTemplate">
-      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Foreground="#C9D6EA" Margin="0,4,12,4"/>
+      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,12,4"/>
     </DataTemplate>
   </UserControl.Resources>
 
@@ -55,9 +55,9 @@
 
     <Grid Grid.Row="0" Margin="0,0,0,12">
       <StackPanel>
-        <TextBlock Text="Items" FontSize="25" FontWeight="SemiBold"/>
+        <TextBlock Text="Items" FontSize="28" FontWeight="SemiBold"/>
         <TextBlock Text="Shopping, item filters, and pickup rules for the selected character"
-                   Foreground="#8295B4" FontSize="12" Margin="1,3,0,0"/>
+                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="1,3,0,0"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
         <Button Content="Refresh" Click="Refresh_Click"/>
@@ -65,14 +65,14 @@
       </StackPanel>
     </Grid>
 
-    <Border Grid.Row="1" Background="#101A2B" BorderBrush="#24334B" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,12">
       <Grid>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Border x:Name="StatusDot" Background="#F59E0B" CornerRadius="4" Width="8" Height="8" Margin="0,0,8,0"/>
-          <TextBlock x:Name="ConnectionText" Text="CONNECTING" FontWeight="SemiBold" FontSize="11" Foreground="#FCD34D"/>
-          <TextBlock x:Name="ConnectionDetail" Text="Waiting for the selected profile…" Foreground="#8FA4C3" Margin="10,0,0,0"/>
+          <Border x:Name="StatusDot" Background="{DynamicResource WarningBrush}" CornerRadius="4" Width="8" Height="8" Margin="0,0,8,0"/>
+          <TextBlock x:Name="ConnectionText" Text="CONNECTING" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource WarningBrush}"/>
+          <TextBlock x:Name="ConnectionDetail" Text="Waiting for the selected profile…" Foreground="{DynamicResource TextSecondaryBrush}" Margin="10,0,0,0"/>
         </StackPanel>
-        <TextBlock x:Name="ProfileText" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#8FA4C3" FontSize="11"/>
+        <TextBlock x:Name="ProfileText" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"/>
       </Grid>
     </Border>
 
@@ -80,7 +80,7 @@
       <TabItem Header="Shopping">
         <Grid Margin="0,12,0,0">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-          <Border Background="#111B2C" BorderBrush="#24334B" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+          <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,10">
             <WrapPanel>
               <CheckBox x:Name="ShoppingEnabledCheck" Content="Auto run in town" Checked="Option_Changed" Unchecked="Option_Changed"/>
               <CheckBox x:Name="RepairGearCheck" Content="Repair all gear" Checked="Option_Changed" Unchecked="Option_Changed"/>
@@ -90,10 +90,10 @@
           </Border>
           <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Background="#0F1828" BorderBrush="#24334B" BorderThickness="1" CornerRadius="12" Margin="0,0,6,0">
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="16" Margin="0,0,6,0">
               <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="10">
-                  <TextBlock Text="AVAILABLE PRODUCTS" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
+                  <TextBlock Text="AVAILABLE PRODUCTS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
                   <WrapPanel Margin="0,8,0,0">
                     <ComboBox x:Name="StoreCombo" Width="155" Margin="0,0,8,8" SelectionChanged="StoreCombo_SelectionChanged">
                       <ComboBoxItem Content="Potion trader"/>
@@ -106,12 +106,12 @@
                     <CheckBox x:Name="ShowEquipmentCheck" Content="Equipment" Checked="StoreFilter_Changed" Unchecked="StoreFilter_Changed"/>
                     <Button Content="Load" Click="LoadProducts_Click" Style="{StaticResource PrimaryButton}"/>
                   </WrapPanel>
-                  <TextBlock x:Name="ProductsStatus" Text="Choose a store and load products." Foreground="#7890B2" FontSize="10"/>
+                  <TextBlock x:Name="ProductsStatus" Text="Choose a store and load products." Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
                 </StackPanel>
-                <DataGrid x:Name="ProductsGrid" Background="Transparent" Foreground="#DDE7F5" BorderThickness="0"
+                <DataGrid x:Name="ProductsGrid" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" BorderThickness="0"
                           AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" EnableRowVirtualization="True">
                   <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="" Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Width="22" Height="22"><Border Background="#1E293B" CornerRadius="4"/><TextBlock Text="?" Foreground="#64748B" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image Source="{Binding Icon}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="" Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Width="22" Height="22"><Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="4"/><TextBlock Text="?" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image Source="{Binding Icon}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="Item" Binding="{Binding name}" Width="*"/>
                     <DataGridTextColumn Header="Tab" Binding="{Binding tabName}" Width="120"/>
                     <DataGridTextColumn Header="Stack" Binding="{Binding maxStack}" Width="55"/>
@@ -120,10 +120,10 @@
               </DockPanel>
             </Border>
 
-            <Border Grid.Column="1" Background="#0F1828" BorderBrush="#24334B" BorderThickness="1" CornerRadius="12" Margin="6,0,0,0">
+            <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="16" Margin="6,0,0,0">
               <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="10">
-                  <TextBlock Text="SHOPPING LIST" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
+                  <TextBlock Text="SHOPPING LIST" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
                   <WrapPanel Margin="0,8,0,0" VerticalAlignment="Center">
                     <TextBox x:Name="ShoppingAmountText" Width="90" Text="1" Margin="0,0,8,8"/>
                     <Button Content="Add / increase" Click="AddShopping_Click"/>
@@ -131,12 +131,12 @@
                     <Button Content="Remove" Click="RemoveShopping_Click"/>
                     <Button Content="Save list" Click="SaveShopping_Click" Style="{StaticResource PrimaryButton}"/>
                   </WrapPanel>
-                  <TextBlock Text="Changes stay local until Save list. The original shopping runtime uses the saved per-character list." Foreground="#7890B2" FontSize="10" TextWrapping="Wrap"/>
+                  <TextBlock Text="Changes stay local until Save list. The original shopping runtime uses the saved per-character list." Foreground="{DynamicResource TextMutedBrush}" FontSize="10" TextWrapping="Wrap"/>
                 </StackPanel>
-                <DataGrid x:Name="ShoppingGrid" Background="Transparent" Foreground="#DDE7F5" BorderThickness="0"
+                <DataGrid x:Name="ShoppingGrid" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" BorderThickness="0"
                           AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" EnableRowVirtualization="True">
                   <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="" Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Width="22" Height="22"><Border Background="#1E293B" CornerRadius="4"/><TextBlock Text="?" Foreground="#64748B" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image Source="{Binding Icon}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="" Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Width="22" Height="22"><Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="4"/><TextBlock Text="?" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image Source="{Binding Icon}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="Store" Binding="{Binding storeName}" Width="85"/>
                     <DataGridTextColumn Header="Item" Binding="{Binding name}" Width="*"/>
                     <DataGridTextColumn Header="Amount" Binding="{Binding amount}" Width="75"/>
@@ -151,23 +151,23 @@
       <TabItem Header="Item filter">
         <Grid Margin="0,12,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Border Background="#111B2C" BorderBrush="#24334B" BorderThickness="1" CornerRadius="12" Margin="0,0,10,0">
+          <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="16" Margin="0,0,10,0">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel Margin="12">
-                <TextBlock Text="WEAPONS" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
+                <TextBlock Text="WEAPONS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
                 <ItemsControl x:Name="WeaponFilters" ItemTemplate="{StaticResource FilterCheckTemplate}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
-                <TextBlock Text="ARMOR" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC" Margin="0,10,0,0"/>
+                <TextBlock Text="ARMOR" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,10,0,0"/>
                 <ItemsControl x:Name="ArmorFilters" ItemTemplate="{StaticResource FilterCheckTemplate}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
-                <TextBlock Text="ACCESSORIES" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC" Margin="0,10,0,0"/>
+                <TextBlock Text="ACCESSORIES" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,10,0,0"/>
                 <ItemsControl x:Name="AccessoryFilters" ItemTemplate="{StaticResource FilterCheckTemplate}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
-                <TextBlock Text="GENDER &amp; RARITY" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC" Margin="0,10,0,0"/>
+                <TextBlock Text="GENDER &amp; RARITY" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,10,0,0"/>
                 <ItemsControl x:Name="GenderFilters" ItemTemplate="{StaticResource FilterCheckTemplate}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
-                <TextBlock Text="OTHERS" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC" Margin="0,10,0,0"/>
+                <TextBlock Text="OTHERS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,10,0,0"/>
                 <ItemsControl x:Name="OtherFilters" ItemTemplate="{StaticResource FilterCheckTemplate}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
-                <TextBlock Text="Degree" Foreground="#9FB3CF" Margin="0,12,0,4"/>
+                <TextBlock Text="Degree" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,12,0,4"/>
                 <StackPanel Orientation="Horizontal">
                   <TextBox x:Name="DegreeFromText" Width="80" Text="0" Margin="0,0,6,0"/>
-                  <TextBlock Text="to" Foreground="#7890B2" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                  <TextBlock Text="to" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                   <TextBox x:Name="DegreeToText" Width="80" Text="0"/>
                 </StackPanel>
                 <Button Content="Reset" Click="ResetFilters_Click" Margin="0,12,0,0"/>
@@ -175,13 +175,13 @@
             </ScrollViewer>
           </Border>
 
-          <Border Grid.Column="1" Background="#0F1828" BorderBrush="#24334B" BorderThickness="1" CornerRadius="12">
+          <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="16">
             <DockPanel>
               <StackPanel DockPanel.Dock="Top" Margin="10">
                 <WrapPanel>
                   <TextBox x:Name="ItemSearchText" Width="260" Margin="0,0,8,8" ToolTip="Item name search"/>
                   <Button Content="Search" Click="SearchItems_Click" Style="{StaticResource PrimaryButton}"/>
-                  <TextBlock x:Name="SearchStatus" VerticalAlignment="Center" Foreground="#7890B2" FontSize="10"/>
+                  <TextBlock x:Name="SearchStatus" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
                 </WrapPanel>
                 <WrapPanel>
                   <Button Content="Sell" Click="FilterAction_Click" Tag="toggleSell"/>
@@ -193,10 +193,10 @@
                   <Button Content="Don't pickup" Click="FilterAction_Click" Tag="clearPickup"/>
                 </WrapPanel>
               </StackPanel>
-              <DataGrid x:Name="SearchResultsGrid" Background="Transparent" Foreground="#DDE7F5" BorderThickness="0"
+              <DataGrid x:Name="SearchResultsGrid" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" BorderThickness="0"
                         AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" EnableRowVirtualization="True">
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="" Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Width="22" Height="22"><Border Background="#1E293B" CornerRadius="4"/><TextBlock Text="?" Foreground="#64748B" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image Source="{Binding Icon}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="" Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Width="22" Height="22"><Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="4"/><TextBlock Text="?" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image Source="{Binding Icon}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                   <DataGridTextColumn Header="Item" Binding="{Binding name}" Width="*"/>
                   <DataGridTextColumn Header="Level" Binding="{Binding level}" Width="60"/>
                   <DataGridTextColumn Header="Degree" Binding="{Binding degree}" Width="65"/>
@@ -215,18 +215,18 @@
       <TabItem Header="Filter lists">
         <Grid Margin="4,12,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Border Background="#111B2C" BorderBrush="#24334B" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,7,0">
+          <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="14" Padding="14" Margin="0,0,7,0">
             <StackPanel>
-              <TextBlock Text="SELL LIST" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
-              <TextBlock Text="One item code name per line. Changes use the original ShoppingManager.SellFilter." Foreground="#7890B2" FontSize="10" Margin="0,6,0,8" TextWrapping="Wrap"/>
+              <TextBlock Text="SELL LIST" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
+              <TextBlock Text="One item code name per line. Changes use the original ShoppingManager.SellFilter." Foreground="{DynamicResource TextMutedBrush}" FontSize="10" Margin="0,6,0,8" TextWrapping="Wrap"/>
               <TextBox x:Name="SellListText" Height="330" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
               <Button Content="Save sell list" Click="SaveSellList_Click" Style="{StaticResource PrimaryButton}"/>
             </StackPanel>
           </Border>
-          <Border Grid.Column="1" Background="#111B2C" BorderBrush="#24334B" BorderThickness="1" CornerRadius="10" Padding="14" Margin="7,0,0,0">
+          <Border Grid.Column="1" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="14" Padding="14" Margin="7,0,0,0">
             <StackPanel>
-              <TextBlock Text="STORE LIST" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
-              <TextBlock Text="One item code name per line. Changes use the original ShoppingManager.StoreFilter." Foreground="#7890B2" FontSize="10" Margin="0,6,0,8" TextWrapping="Wrap"/>
+              <TextBlock Text="STORE LIST" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
+              <TextBlock Text="One item code name per line. Changes use the original ShoppingManager.StoreFilter." Foreground="{DynamicResource TextMutedBrush}" FontSize="10" Margin="0,6,0,8" TextWrapping="Wrap"/>
               <TextBox x:Name="StoreListText" Height="330" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
               <Button Content="Save store list" Click="SaveStoreList_Click" Style="{StaticResource PrimaryButton}"/>
             </StackPanel>
@@ -236,9 +236,9 @@
       <TabItem Header="Pickup settings">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="4,12,0,0">
-            <Border Background="#111B2C" BorderBrush="#24334B" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+            <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,0,10">
               <StackPanel>
-                <TextBlock Text="GENERAL" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
+                <TextBlock Text="GENERAL" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
                 <WrapPanel Margin="0,8,0,0">
                   <CheckBox x:Name="UseAbilityPetCheck" Content="Use ability pet to pickup items" Checked="Option_Changed" Unchecked="Option_Changed"/>
                   <CheckBox x:Name="JustPickMyItemsCheck" Content="Just pick my items" Checked="Option_Changed" Unchecked="Option_Changed"/>
@@ -247,9 +247,9 @@
                 </WrapPanel>
               </StackPanel>
             </Border>
-            <Border Background="#111B2C" BorderBrush="#24334B" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+            <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,0,10">
               <StackPanel>
-                <TextBlock Text="ITEMS TO PICKUP" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
+                <TextBlock Text="ITEMS TO PICKUP" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
                 <WrapPanel Margin="0,8,0,0">
                   <CheckBox x:Name="PickupGoldCheck" Content="Pickup gold" Checked="Option_Changed" Unchecked="Option_Changed"/>
                   <CheckBox x:Name="PickupRareCheck" Content="Always pickup rare items" Checked="Option_Changed" Unchecked="Option_Changed"/>
@@ -260,10 +260,10 @@
                 </WrapPanel>
               </StackPanel>
             </Border>
-            <Border Background="#111B2C" BorderBrush="#24334B" BorderThickness="1" CornerRadius="10" Padding="16">
+            <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="14" Padding="16">
               <StackPanel>
-                <TextBlock Text="PICKUP LIST EDITOR" FontSize="10" FontWeight="SemiBold" Foreground="#7DD3FC"/>
-                <TextBlock Text="One entry per line: ItemCodeName|True (only character) or ItemCodeName|False" Foreground="#7890B2" FontSize="10" Margin="0,6,0,5"/>
+                <TextBlock Text="PICKUP LIST EDITOR" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
+                <TextBlock Text="One entry per line: ItemCodeName|True (only character) or ItemCodeName|False" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" Margin="0,6,0,5"/>
                 <TextBox x:Name="PickupListText" Height="150" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
                 <Button Content="Save pickup list" Click="SavePickupList_Click" Style="{StaticResource PrimaryButton}"/>
               </StackPanel>
@@ -273,8 +273,8 @@
       </TabItem>
     </TabControl>
 
-    <Border Grid.Row="3" Background="#101A2B" BorderBrush="#24334B" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,10,0,0">
-      <TextBlock x:Name="Result" Text="Ready." Foreground="#9FB3CF" FontSize="11" TextWrapping="Wrap"/>
+    <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="12" Padding="10,8" Margin="0,10,0,0">
+      <TextBlock x:Name="Result" Text="Ready." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
     </Border>
   </Grid>
 </UserControl>

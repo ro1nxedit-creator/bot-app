@@ -12,6 +12,10 @@ The manager polls the selected account status after checking the bridge process 
 
 Upstream OasisBot revision: `84fc7e6d4bdf511b911ee4106aa0d27577ca85a6`; SDUI revision: `a965d1943ba19e66171d82bab507f788f8d13f72`.
 
+## Manager appearance
+
+The Manager uses a shared dark theme and redesigned navigation and feature pages. This is a visual update and retains bridge protocol v12; Windows visual, scaling and interaction testing is still required.
+
 ## Manager-only updates
 
 The **Build Manager Only** GitHub Actions workflow publishes `OasisBot-Manager-Only`. With the manager and bots closed, back up your installation first, then extract **all** files in that artifact into the existing OasisBot folder and allow replacement. Do not delete or replace `User/`. This is a manager-only package, not an automatic updater. The current Manager requires **bridge protocol v12**, so the installed OasisBot build must already include the matching `RSBot.Core.dll`, `RSBot.General.dll`, `Data/Plugins/RSBot.Skills.dll`, `Data/Plugins/RSBot.Protection.dll`, `Data/Plugins/RSBot.Party.dll`, `Data/Plugins/RSBot.Inventory.dll`, `Data/Plugins/RSBot.Items.dll`, `Data/Plugins/RSBot.Map.dll`, `Data/Plugins/RSBot.Statistics.dll`, `Data/Plugins/RSBot.Chat.dll`, `Data/Plugins/RSBot.Log.dll` and `Data/Bots/RSBot.Training.dll`. Updating from the previous bridge version requires the full `OasisBot-Windows` build or the matching `OasisBot-Log-Update`; the Manager Only artifact cannot upgrade an older bot bridge.

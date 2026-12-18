@@ -159,17 +159,17 @@ namespace OasisBot.Manager.Views
         {
             Result.Text = value ?? string.Empty;
             Result.Foreground = new System.Windows.Media.SolidColorBrush(isError
-                ? System.Windows.Media.Color.FromRgb(0xFC, 0xA5, 0xA5)
-                : System.Windows.Media.Color.FromRgb(0xAF, 0xC0, 0xD7));
+                ? System.Windows.Media.Color.FromRgb(0xFB, 0x71, 0x85)
+                : System.Windows.Media.Color.FromRgb(0xA7, 0xB7, 0xD0));
         }
 
         private void SetConnectionState(bool connected, string label, string tooltip, bool error)
         {
             StateText.Text = label;
             StateBadge.ToolTip = tooltip;
-            StateBadge.Background = new System.Windows.Media.SolidColorBrush(connected ? System.Windows.Media.Color.FromRgb(0x12, 0x30, 0x2C) : System.Windows.Media.Color.FromRgb(0x2A, 0x18, 0x22));
-            StateText.Foreground = new System.Windows.Media.SolidColorBrush(connected ? System.Windows.Media.Color.FromRgb(0x86, 0xEF, 0xAC) : System.Windows.Media.Color.FromRgb(0xFC, 0xA5, 0xA5));
-            StateDot.Fill = new System.Windows.Media.SolidColorBrush(error ? System.Windows.Media.Color.FromRgb(0xF8, 0x71, 0x71) : connected ? System.Windows.Media.Color.FromRgb(0x2D, 0xD4, 0xBF) : System.Windows.Media.Color.FromRgb(0x94, 0xA3, 0xB8));
+            StateBadge.Background = new System.Windows.Media.SolidColorBrush(connected ? System.Windows.Media.Color.FromRgb(0x17, 0x35, 0x2E) : System.Windows.Media.Color.FromRgb(0x33, 0x1B, 0x2A));
+            StateText.Foreground = new System.Windows.Media.SolidColorBrush(connected ? System.Windows.Media.Color.FromRgb(0x34, 0xD3, 0x99) : System.Windows.Media.Color.FromRgb(0xFB, 0x71, 0x85));
+            StateDot.Fill = new System.Windows.Media.SolidColorBrush(error ? System.Windows.Media.Color.FromRgb(0xFB, 0x71, 0x85) : connected ? System.Windows.Media.Color.FromRgb(0x22, 0xD3, 0xEE) : System.Windows.Media.Color.FromRgb(0x7F, 0x93, 0xB2));
         }
 
         private static void SetNumberText(TextBox box, int value)
