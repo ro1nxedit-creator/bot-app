@@ -28,6 +28,16 @@ jobs:
       - name: Assemble package
         shell: pwsh
         run: Copy-Item manager-publish/* OasisBot/Build/ -Recurse -Force
+      - name: Verify package contents
+        shell: pwsh
+        run: |
+          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots')
+          foreach ($path in $required) {
+            if (-not (Test-Path $path)) { throw "Missing package component: $path" }
+          }
+          foreach ($dir in @('OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots')) {
+            if (-not (Get-ChildItem $dir -Filter '*.dll' -File)) { throw "No DLLs found in $dir" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: OasisBot-Windows
