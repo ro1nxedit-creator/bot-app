@@ -44,6 +44,18 @@ jobs:
           foreach ($dir in @('OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots')) {
             if (-not (Get-ChildItem $dir -Filter '*.dll' -File)) { throw "No DLLs found in $dir" }
           }
+      - name: Prepare small General update
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force general-update/Data/Plugins | Out-Null
+          Copy-Item manager-publish/* general-update/ -Recurse -Force
+          Copy-Item OasisBot/Build/RSBot.Core.dll general-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll general-update/Data/Plugins/ -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OasisBot-General-Update
+          path: general-update/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: OasisBot-Windows

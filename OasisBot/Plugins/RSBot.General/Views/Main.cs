@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using RSBot.Core;
 using RSBot.Core.Client;
 using RSBot.Core.Components;
+using RSBot.Core.Bridge;
 using RSBot.Core.Event;
 using RSBot.General.Components;
 using RSBot.General.Models;
@@ -65,6 +66,7 @@ internal partial class Main : DoubleBufferedControl
             this.Invoke(new Action(OnInitialized));
             return;
         }
+        GeneralBridge.SetOption = ApplyBridgeOption;
         comboBoxClientType.Items.AddRange(Enum.GetNames(typeof(GameClientType)));
         comboCharacter.SelectedIndex = 0;
 
@@ -187,6 +189,21 @@ internal partial class Main : DoubleBufferedControl
 
         if (comboCharacter.SelectedIndex == -1 || string.IsNullOrWhiteSpace(selectedAccount.SelectedCharacter))
             comboCharacter.SelectedIndex = 0;
+    }
+
+    private string ApplyBridgeOption(string name, bool value)
+    {
+        if (IsDisposed || !IsHandleCreated) return "General view is not ready";
+        if (InvokeRequired) return (string)Invoke(new Func<string>(() => ApplyBridgeOption(name, value)));
+        switch (name)
+        {
+            case "startBot": checkStartBot.Checked = value; break;
+            case "useReturnScroll": checkUseReturnScroll.Checked = value; break;
+            case "hideClient": checkHideClient.Checked = value; break;
+            case "autoLogin": checkEnableAutoLogin.Checked = value; break;
+            default: return "Unknown General option";
+        }
+        return null;
     }
 
     /// <summary>

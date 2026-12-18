@@ -1,0 +1,23 @@
+<UserControl x:Class="OasisBot.Manager.Views.GeneralPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,20" MaxWidth="1050" HorizontalAlignment="Stretch">
+      <TextBlock Text="ACCOUNT SETTINGS" Foreground="#8092AE" FontSize="11" FontWeight="SemiBold" />
+      <TextBlock Text="General" FontSize="30" FontWeight="SemiBold" Margin="0,4,0,4" />
+      <TextBlock x:Name="ProfileLabel" Foreground="#9AABC5" Margin="0,0,0,20" />
+      <Border Background="#172335" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+        <StackPanel>
+          <TextBlock Text="Login &amp; startup" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="These settings are saved to this profile and synchronized with the original bot." Foreground="#9AABC5" TextWrapping="Wrap" Margin="0,5,0,18" />
+          <CheckBox x:Name="AutoLogin" Tag="autoLogin" Content="Enable auto login" Click="Option_Click" Margin="0,0,0,14" />
+          <CheckBox x:Name="StartBot" Tag="startBot" Content="Start bot automatically after login" Click="Option_Click" Margin="0,0,0,14" />
+          <CheckBox x:Name="HideClient" Tag="hideClient" Content="Hide game client on start" Click="Option_Click" Margin="0,0,0,14" />
+          <CheckBox x:Name="UseReturn" Tag="useReturnScroll" Content="Use return scroll" Click="Option_Click" />
+        </StackPanel>
+      </Border>
+      <Border Background="#141E2C" CornerRadius="12" Padding="20">
+        <StackPanel><TextBlock Text="More General controls" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Client launch, account selection, captcha, delays and the remaining settings are still available in Original bot. They have not been moved here yet." Foreground="#9AABC5" TextWrapping="Wrap" Margin="0,7,0,0"/></StackPanel>
+      </Border>
+      <TextBlock x:Name="Result" Foreground="#AFC0D7" TextWrapping="Wrap" Margin="2,16,0,0" Text="Waiting for the General bridge…" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

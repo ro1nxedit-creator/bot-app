@@ -31,6 +31,8 @@ namespace OasisBot.Manager
         private uint attachedBotThread;
         private readonly Dictionary<string, WindowsFormsHost> botHosts = new Dictionary<string, WindowsFormsHost>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, AccountDashboard> dashboards = new Dictionary<string, AccountDashboard>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, GeneralPage> generalPages = new Dictionary<string, GeneralPage>(StringComparer.OrdinalIgnoreCase);
+        private string currentPage = "original";
         private bool dashboardMode;
         private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
         private readonly string botDir = ProfileService.GetBotDirectory();
@@ -69,14 +71,18 @@ namespace OasisBot.Manager
                 processes[profile] = process;
                 var panel = new Forms.Panel { Dock = Forms.DockStyle.Fill, BackColor = System.Drawing.Color.FromArgb(16, 22, 37) };
                 var host = new WindowsFormsHost { Child = panel };
-                var dashboard = new AccountDashboard(profile) { Visibility = dashboardMode ? Visibility.Visible : Visibility.Collapsed };
+                var dashboard = new AccountDashboard(profile) { Visibility = currentPage == "dashboard" ? Visibility.Visible : Visibility.Collapsed };
                 host.Visibility = dashboardMode ? Visibility.Collapsed : Visibility.Visible;
                 dashboard.CommandRequested += start => SendBotCommand(profile, start);
+                var general = new GeneralPage(profile) { Visibility = currentPage == "general" ? Visibility.Visible : Visibility.Collapsed };
+                general.OptionRequested += (name, value) => SetGeneralOption(profile, name, value);
+                generalPages[profile] = general;
                 botHosts[profile] = host;
                 dashboards[profile] = dashboard;
                 var content = new Grid();
                 content.Children.Add(host);
                 content.Children.Add(dashboard);
+                content.Children.Add(general);
                 var tab = new TabItem { Header = profile, Content = content, Tag = profile };
                 Tabs.Items.Add(tab); Tabs.SelectedItem = tab;
                 Message.Text = "Starting " + profile + "… wait for OasisBot to finish loading.";
@@ -202,6 +208,8 @@ namespace OasisBot.Manager
                     dashboards[profile].SetStatus(null, "Bridge unavailable or identity mismatch");
                     return;
                 }
+                if (currentPage == "general") await RefreshGeneral(profile, process, port, selected);
+                if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
                 dashboards[profile].SetStatus(status, status.online ? "Online • " + (status.server ?? "") : "Offline • waiting for character");
                 string character = string.IsNullOrWhiteSpace(status.character) ? "No character" : status.character;
                 AccountStatus.Text = $"{profile} • {character} • {(status.online ? "Online" : "Offline")} • " +
@@ -218,17 +226,61 @@ namespace OasisBot.Manager
             finally { polling = false; }
         }
 
-        private void Dashboard_Click(object sender, RoutedEventArgs e) => SetDashboardMode(true);
-        private void Original_Click(object sender, RoutedEventArgs e) => SetDashboardMode(false);
-        private void SetDashboardMode(bool custom)
+        private void Dashboard_Click(object sender, RoutedEventArgs e) => SetPage("dashboard");
+        private void General_Click(object sender, RoutedEventArgs e) => SetPage("general");
+        private void Original_Click(object sender, RoutedEventArgs e) => SetPage("original");
+        private void SetPage(string page)
         {
-            dashboardMode = custom;
-            DashboardButton.Appearance = custom ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
-            OriginalButton.Appearance = custom ? Wpf.Ui.Controls.ControlAppearance.Secondary : Wpf.Ui.Controls.ControlAppearance.Primary;
+            currentPage = page;
+            dashboardMode = page != "original";
+            DashboardButton.Appearance = page == "dashboard" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
+            GeneralButton.Appearance = page == "general" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
+            OriginalButton.Appearance = page == "original" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             DetachInput();
-            foreach (var item in botHosts) item.Value.Visibility = custom ? Visibility.Collapsed : Visibility.Visible;
-            foreach (var item in dashboards) item.Value.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var item in botHosts) item.Value.Visibility = page == "original" ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var item in dashboards) item.Value.Visibility = page == "dashboard" ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var item in generalPages) item.Value.Visibility = page == "general" ? Visibility.Visible : Visibility.Collapsed;
             UpdateInputAttachment();
+        }
+
+        private async Task RefreshGeneral(string profile, Process process, int port, TabItem selected)
+        {
+            var page = generalPages[profile];
+            var reply = await new BridgeClient(port).GetGeneralAsync();
+            if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+            if (reply?.ok != true || reply.general == null || reply.status?.pid != process.Id ||
+                !string.Equals(reply.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
+            {
+                page.SetSettings(null);
+                page.SetResult("General bridge unavailable. Install the matching bot update.");
+                return;
+            }
+            page.SetSettings(reply.general);
+        }
+
+        private async void SetGeneralOption(string profile, string name, bool value)
+        {
+            if (!generalPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process)) return;
+            page.SetBusy(true);
+            try
+            {
+                if (process.HasExited) { page.SetResult("Bot process exited."); page.SetSettings(null); return; }
+                int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
+                if (port == 0) { page.SetResult("Bridge unavailable."); page.SetSettings(null); return; }
+                var result = await new BridgeClient(port).SetGeneralAsync(profile, process.Id, name, value);
+                if (result?.ok != true || result.general == null || result.status?.pid != process.Id ||
+                    !string.Equals(result.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
+                {
+                    page.SetResult("Could not save: " + (result?.error ?? "bridge identity mismatch"));
+                    page.SetSettings(null);
+                    return;
+                }
+                page.SetBusy(false);
+                page.SetSettings(result.general);
+                page.SetResult("Saved for " + profile + ".");
+            }
+            catch (Exception ex) { page.SetSettings(null); page.SetResult("Could not save: " + ex.Message); }
+            finally { page.SetBusy(false); }
         }
 
         private async void SendBotCommand(string profile, bool start)

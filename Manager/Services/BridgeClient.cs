@@ -24,7 +24,7 @@ namespace OasisBot.Manager.Services
             _port = port;
         }
 
-        public async Task<BridgeResponse> SendAsync(string cmd, string name = null, string message = null, int timeoutMs = 3000)
+        public async Task<BridgeResponse> SendAsync(string cmd, string name = null, string message = null, int timeoutMs = 3000, string profile = null, int expectedPid = 0, bool? value = null)
         {
             if (_port <= 0)
                 return new BridgeResponse { ok = false, error = "Bridge port not set" };
@@ -41,7 +41,7 @@ namespace OasisBot.Manager.Services
                 using var reader = new StreamReader(stream, Encoding.UTF8);
                 using var writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
 
-                var req = new BridgeRequest { cmd = cmd, name = name, message = message };
+                var req = new BridgeRequest { cmd = cmd, name = name, message = message, profile = profile, expectedPid = expectedPid, value = value };
                 var json = JsonConvert.SerializeObject(req);
                 await writer.WriteLineAsync(json);
 
@@ -61,6 +61,8 @@ namespace OasisBot.Manager.Services
             }
         }
 
+        public Task<BridgeResponse> GetGeneralAsync() => SendAsync("getGeneral");
+        public Task<BridgeResponse> SetGeneralAsync(string profile, int pid, string name, bool value) => SendAsync("setGeneral", name: name, profile: profile, expectedPid: pid, value: value);
         public Task<BridgeResponse> PingAsync() => SendAsync("ping");
         public Task<BridgeResponse> GetStatusAsync() => SendAsync("getStatus");
         public Task<BridgeResponse> StartBotAsync() => SendAsync("startBot");

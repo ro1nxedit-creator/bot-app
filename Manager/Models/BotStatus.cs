@@ -24,8 +24,17 @@ namespace OasisBot.Manager.Models
         public long timestamp { get; set; }
     }
 
+    public class GeneralSettings
+    {
+        public bool startBot { get; set; }
+        public bool useReturnScroll { get; set; }
+        public bool hideClient { get; set; }
+        public bool autoLogin { get; set; }
+    }
+
     public class BridgeResponse
     {
+        public GeneralSettings general { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
         public BotStatus status { get; set; }
@@ -38,6 +47,9 @@ namespace OasisBot.Manager.Models
         public string cmd { get; set; }
         public string name { get; set; }
         public string message { get; set; }
+        public string profile { get; set; }
+        public int expectedPid { get; set; }
+        public bool? value { get; set; }
     }
 
     /// <summary>

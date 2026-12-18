@@ -32,6 +32,8 @@ namespace RSBot.Core.Bridge
         public string name { get; set; }
         public string message { get; set; }
         public string profile { get; set; }
+        public int expectedPid { get; set; }
+        public bool? value { get; set; }
     }
 
     /// <summary>
@@ -60,8 +62,17 @@ namespace RSBot.Core.Bridge
     /// <summary>
     /// رد عام
     /// </summary>
+    public class GeneralSettings
+    {
+        public bool startBot { get; set; }
+        public bool useReturnScroll { get; set; }
+        public bool hideClient { get; set; }
+        public bool autoLogin { get; set; }
+    }
+
     public class BridgeResponse
     {
+        public GeneralSettings general { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
         public BridgeStatus status { get; set; }

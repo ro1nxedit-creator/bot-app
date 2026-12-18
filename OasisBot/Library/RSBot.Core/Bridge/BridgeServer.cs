@@ -138,6 +138,23 @@ namespace RSBot.Core.Bridge
                         // Changing botbase also changes WinForms UI state; do it through the bot UI for now.
                         return new BridgeResponse { ok = false, error = "Change botbase using the bot interface" };
 
+                    case "getGeneral":
+                        return new BridgeResponse { ok = true, status = BuildStatus(), general = BuildGeneral() };
+
+                    case "setGeneral":
+                        if (req.expectedPid != System.Diagnostics.Process.GetCurrentProcess().Id ||
+                            !string.Equals(req.profile, ProfileManager.SelectedProfile, StringComparison.OrdinalIgnoreCase))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue)
+                            return new BridgeResponse { ok = false, error = "Missing value" };
+                        var setter = GeneralBridge.SetOption;
+                        if (setter == null)
+                            return new BridgeResponse { ok = false, error = "General view is not ready" };
+                        var generalError = setter(req.name, req.value.Value);
+                        if (generalError != null)
+                            return new BridgeResponse { ok = false, error = generalError };
+                        return new BridgeResponse { ok = true, status = BuildStatus(), general = BuildGeneral() };
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -165,6 +182,13 @@ namespace RSBot.Core.Bridge
             {
                 return new BridgeResponse { ok = false, error = ex.Message };
             }
+        }
+
+        private GeneralSettings BuildGeneral()
+        {
+            var bot = GlobalConfig.Profile.Bot;
+            return new GeneralSettings { startBot = bot.StartBot, useReturnScroll = bot.UseReturnScroll,
+                hideClient = bot.HideOnStartClient, autoLogin = bot.EnableAutomatedLogin };
         }
 
         private BridgeStatus BuildStatus()

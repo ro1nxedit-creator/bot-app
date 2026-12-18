@@ -11,6 +11,7 @@
             <TextBlock Text="MANAGER" Foreground="#8094B3" FontSize="10" FontWeight="SemiBold" Margin="9,1,0,28" />
             <TextBlock Text="WORKSPACE" Foreground="#758BA9" FontSize="10" FontWeight="SemiBold" Margin="9,0,0,10" />
             <ui:Button x:Name="DashboardButton" Content="Dashboard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Dashboard_Click" />
+            <ui:Button x:Name="GeneralButton" Content="General" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="General_Click" />
             <ui:Button x:Name="OriginalButton" Content="Original bot" Appearance="Primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Click="Original_Click" />
           </StackPanel>
           <Border DockPanel.Dock="Bottom" Background="#19283B" CornerRadius="10" Padding="12" VerticalAlignment="Bottom">
