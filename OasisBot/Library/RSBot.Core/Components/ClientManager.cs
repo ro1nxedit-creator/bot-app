@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -15,6 +17,17 @@ namespace RSBot.Core.Components;
 public class ClientManager
 {
     private const int SroClientImageBase = 0x00400000;
+    private const uint DuplicateSameAccess = 0x00000002;
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DuplicateHandle(
+        IntPtr sourceProcess, IntPtr sourceHandle, IntPtr targetProcess,
+        out IntPtr targetHandle, uint desiredAccess, bool inheritHandle, uint options
+    );
     private static readonly (int Address, byte[] Expected, byte[] Patch)[] ChineseClientPatches =
     {
         (0x0060C6DB, new byte[] { 0x75, 0x2E }, new byte[] { 0xEB, 0x2E }),
@@ -241,10 +254,46 @@ public class ClientManager
                 return false;
         }
 
-        _process.EnableRaisingEvents = true;
-        _process.Exited += ClientProcess_Exited;
+        // Some protected clients deny Process.EnableRaisingEvents when .NET tries
+        // to reopen the process, even though CreateProcess gave us a usable handle.
+        var startedProcess = _process;
+        IntPtr fallbackHandle = IntPtr.Zero;
+        startedProcess.Exited += ClientProcess_Exited;
+        try
+        {
+            startedProcess.EnableRaisingEvents = true;
+        }
+        catch (Win32Exception error) when (error.NativeErrorCode == 5)
+        {
+            startedProcess.Exited -= ClientProcess_Exited;
+            var currentProcess = GetCurrentProcess();
+            if (!DuplicateHandle(currentProcess, pi.hProcess, currentProcess, out fallbackHandle, 0, false, DuplicateSameAccess))
+            {
+                Log.Warn("Client started, but Windows denied exit monitoring; client-close detection may not work.");
+            }
+            else
+            {
+                Log.Warn("Client process access denied; using the original process handle for exit monitoring.");
+            }
+        }
 
         EventManager.FireEvent("OnStartClient");
+        if (fallbackHandle != IntPtr.Zero)
+        {
+            // Own a duplicate: VTC startup disposes its original handle on return.
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    uint result = WaitForSingleObject(fallbackHandle, uint.MaxValue);
+                    if (result == 0 && ReferenceEquals(_process, startedProcess))
+                        ClientProcess_Exited(startedProcess, EventArgs.Empty);
+                    else if (result != 0)
+                        Log.Warn("Client exit monitoring failed; client-close detection may not work.");
+                }
+                finally { CloseHandle(fallbackHandle); }
+            });
+        }
         return true;
     }
 
