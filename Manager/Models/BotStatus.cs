@@ -371,6 +371,7 @@ namespace OasisBot.Manager.Models
         public ProtectionSettings protection { get; set; }
         public PartySettings party { get; set; }
         public InventorySettings inventory { get; set; }
+        public ItemsSettings items { get; set; }
         public System.Collections.Generic.Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
@@ -401,6 +402,8 @@ namespace OasisBot.Manager.Models
         public uint? memberId { get; set; }
         public int? slot { get; set; }
         public int? mapId { get; set; }
+        public ItemsFilter itemsFilter { get; set; }
+        public ItemShoppingEntryInfo[] itemsShopping { get; set; }
     }
 
     /// <summary>
@@ -494,6 +497,161 @@ namespace OasisBot.Manager.Models
         public string[] itemsAtTrainplace { get; set; }
         public string[] autoUseAccordingToPurpose { get; set; }
         public InventoryTeleportInfo[] optionalTeleports { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+}
+
+
+namespace OasisBot.Manager.Models
+{
+    public abstract class ItemsIconViewModel : INotifyPropertyChanged
+    {
+        private ImageSource _icon;
+        public ImageSource Icon
+        {
+            get => _icon;
+            set
+            {
+                if (ReferenceEquals(_icon, value)) return;
+                _icon = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Icon)));
+            }
+        }
+        public event PropertyChangedEventHandler PropertyChanged;
+    }
+
+    public class ItemsFilter
+    {
+        public bool sword { get; set; }
+        public bool blade { get; set; }
+        public bool spear { get; set; }
+        public bool glave { get; set; }
+        public bool bow { get; set; }
+        public bool oneHSword { get; set; }
+        public bool twoHSword { get; set; }
+        public bool axe { get; set; }
+        public bool wRod { get; set; }
+        public bool staff { get; set; }
+        public bool xBow { get; set; }
+        public bool dagger { get; set; }
+        public bool harp { get; set; }
+        public bool cRod { get; set; }
+        public bool shield { get; set; }
+        public bool clothes { get; set; }
+        public bool light { get; set; }
+        public bool heavy { get; set; }
+        public bool head { get; set; }
+        public bool shoulder { get; set; }
+        public bool chest { get; set; }
+        public bool legs { get; set; }
+        public bool hand { get; set; }
+        public bool boot { get; set; }
+        public bool ring { get; set; }
+        public bool necklace { get; set; }
+        public bool earring { get; set; }
+        public bool european { get; set; }
+        public bool chinese { get; set; }
+        public bool male { get; set; }
+        public bool female { get; set; }
+        public bool rare { get; set; }
+        public bool alchemy { get; set; }
+        public bool quest { get; set; }
+        public bool ammo { get; set; }
+        public bool coin { get; set; }
+        public bool other { get; set; }
+        public int degreeFrom { get; set; }
+        public int degreeTo { get; set; }
+        public string search { get; set; }
+    }
+
+    public class ItemShoppingEntryInfo : ItemsIconViewModel
+    {
+        public string storeName => category switch
+        {
+            0 => "Potion",
+            1 => "Stable",
+            2 => "Protector",
+            3 => "Weapon",
+            4 => "Accessory",
+            _ => "Unknown"
+        };
+        public int category { get; set; }
+        public string packageCodeName { get; set; }
+        public string itemCodeName { get; set; }
+        public string name { get; set; }
+        public int amount { get; set; }
+        public string iconKey { get; set; }
+    }
+
+    public class ItemPickupEntryInfo
+    {
+        public string codeName { get; set; }
+        public bool pickOnlyChar { get; set; }
+    }
+
+    public class ItemProductInfo : ItemsIconViewModel
+    {
+        public int category { get; set; }
+        public string packageCodeName { get; set; }
+        public string itemCodeName { get; set; }
+        public string name { get; set; }
+        public string tabName { get; set; }
+        public int maxStack { get; set; }
+        public string iconKey { get; set; }
+    }
+
+    public class ItemSearchResultInfo : ItemsIconViewModel
+    {
+        public uint itemId { get; set; }
+        public string codeName { get; set; }
+        public string name { get; set; }
+        public int level { get; set; }
+        public int degree { get; set; }
+        public string gender { get; set; }
+        public string rarity { get; set; }
+        public string iconKey { get; set; }
+        public bool pickup { get; set; }
+        public bool pickupOnlyChar { get; set; }
+        public bool sell { get; set; }
+        public bool store { get; set; }
+    }
+
+    public class ItemsSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool referenceReady { get; set; }
+        public bool botRunning { get; set; }
+        public bool shoppingEnabled { get; set; }
+        public bool repairGear { get; set; }
+        public bool sellPetItems { get; set; }
+        public bool storePetItems { get; set; }
+        public bool pickupGold { get; set; }
+        public bool pickupRareItems { get; set; }
+        public bool pickupBlueItems { get; set; }
+        public bool pickupQuestItems { get; set; }
+        public bool pickupAnyEquips { get; set; }
+        public bool pickupEverything { get; set; }
+        public bool pickupWhileBotting { get; set; }
+        public bool pickupWhileAttacking { get; set; }
+        public bool pickupInBerzerk { get; set; }
+        public bool justPickMyItems { get; set; }
+        public bool useAbilityPet { get; set; }
+        public ItemShoppingEntryInfo[] shoppingList { get; set; }
+        public string[] sellFilter { get; set; }
+        public string[] storeFilter { get; set; }
+        public ItemPickupEntryInfo[] pickupFilter { get; set; }
+        public ItemProductInfo[] products { get; set; }
+        public bool productsBusy { get; set; }
+        public bool productsTruncated { get; set; }
+        public int productCategory { get; set; }
+        public string productSearch { get; set; }
+        public bool showEquipment { get; set; }
+        public ItemSearchResultInfo[] searchResults { get; set; }
+        public bool searchBusy { get; set; }
+        public bool searchTruncated { get; set; }
+        public int searchTotal { get; set; }
         public string lastActionError { get; set; }
         public string lastActionMessage { get; set; }
     }

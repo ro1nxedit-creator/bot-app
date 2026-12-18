@@ -269,7 +269,8 @@ public class PickupManager
 
     public static void LoadFilter()
     {
-        var config = PlayerConfig.Profile.Shopping.PickupList;
+        PickupFilter.Clear();
+        var config = PlayerConfig.Profile.Shopping.PickupList ?? new List<string>();
 
         foreach (var item in config)
         {
@@ -284,10 +285,8 @@ public class PickupManager
     public static void SaveFilter()
     {
         var array = PickupFilter.Select(p => $"{p.CodeName}|{p.PickOnlyChar}").ToList();
-        if (array.Count == 0)
-            return;
-
         PlayerConfig.Profile.Shopping.PickupList = array;
+        PlayerConfig.Save();
     }
 
     /// <summary>

@@ -14,6 +14,7 @@ namespace RSBot.Items
         {
             Instance = this;
             Manager = new ItemsManager();
+            ItemsBridgeIntegration.Register();
         }
 
         /// <inheritdoc />

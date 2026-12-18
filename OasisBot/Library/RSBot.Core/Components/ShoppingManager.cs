@@ -751,8 +751,12 @@ public static class ShoppingManager
 
     public static void LoadFilters()
     {
-        var configSell = PlayerConfig.Profile.Shopping.SellList;
-        var configStore = PlayerConfig.Profile.Shopping.StoreList;
+        // Snapshot first: older versions may have assigned the config lists
+        // directly to the runtime filters. Clearing those aliases loses data.
+        var configSell = new List<string>(PlayerConfig.Profile.Shopping.SellList ?? new List<string>());
+        var configStore = new List<string>(PlayerConfig.Profile.Shopping.StoreList ?? new List<string>());
+        SellFilter.Clear();
+        StoreFilter.Clear();
 
         foreach (var item in configSell)
             SellFilter.Add(item);
@@ -763,8 +767,9 @@ public static class ShoppingManager
 
     public static void SaveFilters()
     {
-        PlayerConfig.Profile.Shopping.SellList = SellFilter;
-        PlayerConfig.Profile.Shopping.StoreList = StoreFilter;
+        PlayerConfig.Profile.Shopping.SellList = new List<string>(SellFilter);
+        PlayerConfig.Profile.Shopping.StoreList = new List<string>(StoreFilter);
+        PlayerConfig.Save();
     }
 
     /// <summary>

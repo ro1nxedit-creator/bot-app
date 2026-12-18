@@ -488,6 +488,69 @@ namespace RSBot.Core.Bridge
                         if (inventoryActionError != null) return new BridgeResponse { ok = false, error = inventoryActionError };
                         return InventoryResponse(req.number.HasValue ? (int)req.number.Value : 0);
 
+                    case BridgeCommands.GetItems:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (ItemsBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Items plugin unavailable" };
+                        return ItemsResponse();
+
+                    case BridgeCommands.SetItems:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || ItemsBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Items plugin unavailable" };
+                        var itemsOptionError = ItemsBridge.SetOption(req.name, req.value.Value);
+                        if (itemsOptionError != null) return new BridgeResponse { ok = false, error = itemsOptionError };
+                        return ItemsResponse();
+
+                    case BridgeCommands.SetItemsList:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || req.names == null || ItemsBridge.SetList == null)
+                            return new BridgeResponse { ok = false, error = "List or Items plugin unavailable" };
+                        var itemsListError = ItemsBridge.SetList(req.name, req.names);
+                        if (itemsListError != null) return new BridgeResponse { ok = false, error = itemsListError };
+                        return ItemsResponse();
+
+                    case BridgeCommands.SetItemsShopping:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (req.itemsShopping == null || ItemsBridge.SetShopping == null)
+                            return new BridgeResponse { ok = false, error = "Shopping list or Items plugin unavailable" };
+                        var itemsShoppingError = ItemsBridge.SetShopping(req.itemsShopping);
+                        if (itemsShoppingError != null) return new BridgeResponse { ok = false, error = itemsShoppingError };
+                        return ItemsResponse();
+
+                    case BridgeCommands.GetItemsProducts:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (ItemsBridge.LoadProducts == null)
+                            return new BridgeResponse { ok = false, error = "Items plugin unavailable" };
+                        if (req.number.HasValue && (req.number.Value < 0 || req.number.Value > 4 || decimal.Truncate(req.number.Value) != req.number.Value))
+                            return new BridgeResponse { ok = false, error = "Invalid store category" };
+                        var itemsProductsError = ItemsBridge.LoadProducts(req.number.HasValue ? (int)req.number.Value : 0, req.message ?? string.Empty, req.value ?? false);
+                        if (itemsProductsError != null) return new BridgeResponse { ok = false, error = itemsProductsError };
+                        return ItemsResponse();
+
+                    case BridgeCommands.SearchItems:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (req.itemsFilter == null || ItemsBridge.Search == null)
+                            return new BridgeResponse { ok = false, error = "Item filter or Items plugin unavailable" };
+                        var itemsSearchError = ItemsBridge.Search(req.itemsFilter);
+                        if (itemsSearchError != null) return new BridgeResponse { ok = false, error = itemsSearchError };
+                        return ItemsResponse();
+
+                    case BridgeCommands.ItemsAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || ItemsBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Items plugin unavailable" };
+                        var itemsActionError = ItemsBridge.RunAction(req.name, req.message ?? string.Empty, req.value ?? false);
+                        if (itemsActionError != null) return new BridgeResponse { ok = false, error = itemsActionError };
+                        return ItemsResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -561,6 +624,16 @@ namespace RSBot.Core.Bridge
                 ok = true,
                 status = BuildStatus(),
                 party = PartyBridge.GetState?.Invoke()
+            };
+        }
+
+        private static BridgeResponse ItemsResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                items = ItemsBridge.GetState?.Invoke()
             };
         }
 

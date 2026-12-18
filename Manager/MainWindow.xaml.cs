@@ -38,6 +38,7 @@ namespace OasisBot.Manager
         private readonly Dictionary<string, ProtectionPage> protectionPages = new Dictionary<string, ProtectionPage>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, PartyPage> partyPages = new Dictionary<string, PartyPage>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, InventoryPage> inventoryPages = new Dictionary<string, InventoryPage>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, ItemsPage> itemsPages = new Dictionary<string, ItemsPage>(StringComparer.OrdinalIgnoreCase);
         private string currentPage = "original";
         private readonly Dictionary<string, int> generalRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> generalRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -52,6 +53,8 @@ namespace OasisBot.Manager
         private readonly HashSet<string> partyRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int> inventoryRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> inventoryRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> itemsRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> itemsRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private bool dashboardMode;
         private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
         private readonly string botDir = ProfileService.GetBotDirectory();
@@ -147,6 +150,17 @@ namespace OasisBot.Manager
                 inventory.IconsRequested += value => LoadSkillIcons(profile, value);
                 inventory.OriginalRequested += () => SetPage("original");
                 inventoryPages[profile] = inventory;
+                var items = new ItemsPage(profile) { Visibility = currentPage == "items" ? Visibility.Visible : Visibility.Collapsed };
+                items.OptionRequested += (name, value) => SetItemsOption(profile, name, value);
+                items.ListRequested += (name, value) => SetItemsList(profile, name, value);
+                items.ShoppingRequested += value => SetItemsShopping(profile, value);
+                items.ProductsRequested += (category, search, equipment) => LoadItemsProducts(profile, category, search, equipment);
+                items.SearchRequested += filter => SearchItems(profile, filter);
+                items.FilterActionRequested += (action, codeName, onlyChar) => SetItemsFilterAction(profile, action, codeName, onlyChar);
+                items.RefreshRequested += () => RefreshItemsNow(profile);
+                items.IconsRequested += value => LoadSkillIcons(profile, value);
+                items.OriginalRequested += () => SetPage("original");
+                itemsPages[profile] = items;
                 botHosts[profile] = host;
                 dashboards[profile] = dashboard;
                 var content = new Grid();
@@ -158,6 +172,7 @@ namespace OasisBot.Manager
                 content.Children.Add(protection);
                 content.Children.Add(party);
                 content.Children.Add(inventory);
+                content.Children.Add(items);
                 var tab = new TabItem { Header = profile, Content = content, Tag = profile };
                 Tabs.Items.Add(tab); Tabs.SelectedItem = tab;
                 Message.Text = "Starting " + profile + "… wait for OasisBot to finish loading.";
@@ -269,6 +284,7 @@ namespace OasisBot.Manager
                     if (currentPage == "protection") protectionPages[profile].SetSettings(null);
                     if (currentPage == "party") partyPages[profile].SetSettings(null);
                     if (currentPage == "inventory") inventoryPages[profile].SetSettings(null);
+                    if (currentPage == "items") itemsPages[profile].SetSettings(null);
                     return;
                 }
                 int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
@@ -282,6 +298,7 @@ namespace OasisBot.Manager
                     if (currentPage == "protection") protectionPages[profile].SetSettings(null);
                     if (currentPage == "party") partyPages[profile].SetSettings(null);
                     if (currentPage == "inventory") inventoryPages[profile].SetSettings(null);
+                    if (currentPage == "items") itemsPages[profile].SetSettings(null);
                     return;
                 }
                 var response = await new BridgeClient(port).GetStatusAsync();
@@ -299,6 +316,7 @@ namespace OasisBot.Manager
                     if (currentPage == "protection") protectionPages[profile].SetSettings(null);
                     if (currentPage == "party") partyPages[profile].SetSettings(null);
                     if (currentPage == "inventory") inventoryPages[profile].SetSettings(null);
+                    if (currentPage == "items") itemsPages[profile].SetSettings(null);
                     return;
                 }
                 if (status.protocolVersion < BridgeClient.RequiredProtocolVersion)
@@ -311,6 +329,7 @@ namespace OasisBot.Manager
                     if (currentPage == "protection") protectionPages[profile].SetSettings(null);
                     if (currentPage == "party") partyPages[profile].SetSettings(null);
                     if (currentPage == "inventory") inventoryPages[profile].SetSettings(null);
+                    if (currentPage == "items") itemsPages[profile].SetSettings(null);
                     return;
                 }
                 if (currentPage == "general") await RefreshGeneral(profile, process, port, selected);
@@ -324,6 +343,8 @@ namespace OasisBot.Manager
                 if (currentPage == "party") await RefreshParty(profile, process, port, selected);
                 if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
                 if (currentPage == "inventory") await RefreshInventory(profile, process, port, selected);
+                if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+                if (currentPage == "items") await RefreshItems(profile, process, port, selected);
                 if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
                 dashboards[profile].SetStatus(status, status.online ? "Online • " + (status.server ?? "") : "Offline • waiting for character");
                 string character = string.IsNullOrWhiteSpace(status.character) ? "No character" : status.character;
@@ -342,6 +363,7 @@ namespace OasisBot.Manager
                     if (currentPage == "protection") protectionPages[profile].SetSettings(null);
                     if (currentPage == "party") partyPages[profile].SetSettings(null);
                     if (currentPage == "inventory") inventoryPages[profile].SetSettings(null);
+                    if (currentPage == "items") itemsPages[profile].SetSettings(null);
                 }
             }
             finally { polling = false; }
@@ -354,6 +376,7 @@ namespace OasisBot.Manager
         private void Protection_Click(object sender, RoutedEventArgs e) => SetPage("protection");
         private void Party_Click(object sender, RoutedEventArgs e) => SetPage("party");
         private void Inventory_Click(object sender, RoutedEventArgs e) => SetPage("inventory");
+        private void Items_Click(object sender, RoutedEventArgs e) => SetPage("items");
         private void Original_Click(object sender, RoutedEventArgs e) => SetPage("original");
         private void SetPage(string page)
         {
@@ -366,6 +389,7 @@ namespace OasisBot.Manager
             ProtectionButton.Appearance = page == "protection" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             PartyButton.Appearance = page == "party" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             InventoryButton.Appearance = page == "inventory" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
+            ItemsButton.Appearance = page == "items" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             OriginalButton.Appearance = page == "original" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             DetachInput();
             foreach (var item in botHosts) item.Value.Visibility = page == "original" ? Visibility.Visible : Visibility.Collapsed;
@@ -376,6 +400,7 @@ namespace OasisBot.Manager
             foreach (var item in protectionPages) item.Value.Visibility = page == "protection" ? Visibility.Visible : Visibility.Collapsed;
             foreach (var item in partyPages) item.Value.Visibility = page == "party" ? Visibility.Visible : Visibility.Collapsed;
             foreach (var item in inventoryPages) item.Value.Visibility = page == "inventory" ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var item in itemsPages) item.Value.Visibility = page == "items" ? Visibility.Visible : Visibility.Collapsed;
             UpdateInputAttachment();
         }
 
@@ -397,7 +422,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                 return;
             }
             page.SetClientTypes(reply.clientTypes);
@@ -530,7 +555,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -568,7 +593,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.training);
@@ -708,7 +733,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -745,7 +770,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.skills);
@@ -771,6 +796,8 @@ namespace OasisBot.Manager
                 skillsPages[profile].SetIcons(reply.skillIcons);
                 if (inventoryPages.TryGetValue(profile, out var inventoryPage))
                     inventoryPage.SetIcons(reply.skillIcons);
+                if (itemsPages.TryGetValue(profile, out var itemsPage))
+                    itemsPage.SetIcons(reply.skillIcons);
             }
             catch
             {
@@ -881,7 +908,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -918,7 +945,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.protection);
@@ -1009,7 +1036,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -1046,7 +1073,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.party);
@@ -1161,7 +1188,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -1198,7 +1225,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.inventory);
@@ -1284,7 +1311,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v7. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -1299,6 +1326,152 @@ namespace OasisBot.Manager
             finally
             {
                 inventoryRequests.Remove(profile);
+                page.SetBusy(false);
+            }
+        }
+
+        private async Task RefreshItems(string profile, Process process, int port, TabItem selected)
+        {
+            var page = itemsPages[profile];
+            if (itemsRequests.Contains(profile)) return;
+            itemsRevisions.TryGetValue(profile, out var revision);
+            var reply = await new BridgeClient(port).GetItemsAsync(profile, process.Id);
+            itemsRevisions.TryGetValue(profile, out var currentRevision);
+            if (closing || currentPage != "items" || itemsRequests.Contains(profile) || revision != currentRevision || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+            if (reply?.ok != true || reply.items == null || reply.status?.pid != process.Id ||
+                !string.Equals(reply.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
+            {
+                page.SetSettings(null);
+                page.SetResult("Items bridge unavailable. Install the matching full bot update.", true);
+                return;
+            }
+            if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+            {
+                page.SetSettings(null);
+                page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
+                return;
+            }
+            page.SetSettings(reply.items);
+        }
+
+        private async void SetItemsOption(string profile, string name, bool value)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteItemsRequest(profile,
+                port => new BridgeClient(port).SetItemsAsync(profile, pid, name, value),
+                "Items setting saved for " + profile + ".");
+        }
+
+        private async void SetItemsList(string profile, string name, string[] values)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteItemsRequest(profile,
+                port => new BridgeClient(port).SetItemsListAsync(profile, pid, name, values),
+                "Item list saved for " + profile + ".");
+        }
+
+        private async void SetItemsShopping(string profile, ItemShoppingEntryInfo[] values)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteItemsRequest(profile,
+                port => new BridgeClient(port).SetItemsShoppingAsync(profile, pid, values),
+                "Shopping list saved for " + profile + ".");
+        }
+
+        private async void LoadItemsProducts(string profile, int category, string search, bool showEquipment)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteItemsRequest(profile,
+                port => new BridgeClient(port).GetItemsProductsAsync(profile, pid, category, search, showEquipment),
+                "Store products requested.");
+        }
+
+        private async void SearchItems(string profile, ItemsFilter filter)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteItemsRequest(profile,
+                port => new BridgeClient(port).SearchItemsAsync(profile, pid, filter),
+                "Item catalog search requested.");
+        }
+
+        private async void SetItemsFilterAction(string profile, string action, string codeName, bool onlyChar)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteItemsRequest(profile,
+                port => new BridgeClient(port).ItemsActionAsync(profile, pid, action, codeName, onlyChar),
+                action == "clearSearch" ? "Search results cleared." : "Item filter saved for " + profile + ".");
+        }
+
+        private async void RefreshItemsNow(string profile)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteItemsRequest(profile,
+                port => new BridgeClient(port).GetItemsAsync(profile, pid),
+                "Items refreshed for " + profile + ".");
+        }
+
+        private async Task ExecuteItemsRequest(string profile, Func<int, Task<BridgeResponse>> request, string successMessage)
+        {
+            if (!itemsPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process))
+                return;
+            if (!itemsRequests.Add(profile)) return;
+            itemsRevisions.TryGetValue(profile, out var revision);
+            itemsRevisions[profile] = revision + 1;
+            page.SetBusy(true);
+            try
+            {
+                if (process.HasExited)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Bot process exited.", true);
+                    return;
+                }
+                int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
+                if (port == 0)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Bridge unavailable for " + profile + ".", true);
+                    return;
+                }
+                var result = await request(port);
+                if (result?.ok != true || result.items == null || result.status == null)
+                {
+                    page.MarkRequestFailed();
+                    page.SetResult("Could not complete the request: " + (result?.error ?? "no response"), true);
+                    return;
+                }
+                if (result.status.pid != process.Id ||
+                    !string.Equals(result.status.profile, profile, StringComparison.OrdinalIgnoreCase))
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Response identity mismatch. The result is unknown; check the original bot window.", true);
+                    return;
+                }
+                if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("This Manager requires bridge protocol v8. Install the matching full bot update.", true);
+                    return;
+                }
+                page.SetBusy(false);
+                page.SetSettings(result.items);
+                page.SetResult(successMessage);
+            }
+            catch (Exception ex)
+            {
+                page.MarkRequestFailed();
+                page.SetResult("Could not complete the request: " + ex.Message, true);
+            }
+            finally
+            {
+                itemsRequests.Remove(profile);
                 page.SetBusy(false);
             }
         }

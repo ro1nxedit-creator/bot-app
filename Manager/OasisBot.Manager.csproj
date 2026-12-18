@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <DefineConstants>$(DefineConstants);ITEMS_MANAGER</DefineConstants>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>disable</Nullable>
@@ -22,6 +23,7 @@
     <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/ProtectionBridgeContract.cs" Link="Contracts/ProtectionBridgeContract.cs" />
     <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/PartyBridgeContract.cs" Link="Contracts/PartyBridgeContract.cs" />
     <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/InventoryBridgeContract.cs" Link="Contracts/InventoryBridgeContract.cs" />
+    <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/ItemsBridgeContract.cs" Link="Contracts/ItemsBridgeContract.cs" />
   </ItemGroup>
 
 </Project>

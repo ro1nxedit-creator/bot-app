@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using RSBot.Core;
+using RSBot.Core.Bridge;
 using RSBot.Core.Client.ReferenceObjects;
 using RSBot.Core.Components;
 using RSBot.Core.Event;
@@ -39,6 +40,12 @@ public partial class Main : DoubleBufferedControl
 
         listShoppingList.SmallImageList = ListViewExtensions.StaticItemsImageList;
         listAvailableProducts.SmallImageList = ListViewExtensions.StaticItemsImageList;
+        ItemsBridge.RefreshView = RefreshFromBridge;
+    }
+
+    public void RefreshFromBridge()
+    {
+        LoadSettings();
     }
 
     /// <summary>
@@ -224,6 +231,9 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private void LoadShoppingList()
     {
+        if (Game.ReferenceManager == null || ShoppingManager.ShoppingList == null)
+            return;
+        ShoppingManager.ShoppingList.Clear();
         listShoppingList.BeginUpdate();
         listShoppingList.Items.Clear();
 
@@ -235,15 +245,20 @@ public partial class Main : DoubleBufferedControl
 
             foreach (var value in values)
             {
-                var packageCodeName = value.Split('|')[0];
-                var amount = value.Split('|')[1];
+                var parts = value?.Split('|');
+                if (parts == null || parts.Length != 2 || !int.TryParse(parts[1], out var quantity) || quantity <= 0)
+                    continue;
+                var packageCodeName = parts[0];
+                var amount = parts[1];
                 var good = Game.ReferenceManager.GetRefShopGood(packageCodeName);
 
                 if (good == null)
                     continue;
 
                 var refPackageItem = Game.ReferenceManager.GetRefPackageItem(good.RefPackageItemCodeName);
-                var item = Game.ReferenceManager.GetRefItem(refPackageItem.RefItemCodeName);
+                var item = refPackageItem == null ? null : Game.ReferenceManager.GetRefItem(refPackageItem.RefItemCodeName);
+                if (item == null)
+                    continue;
 
                 var listItem = new ListViewItem(item.GetRealName()) { Name = item.CodeName, Tag = good };
                 listItem.SubItems.Add("x" + amount);
@@ -253,7 +268,7 @@ public partial class Main : DoubleBufferedControl
                 listItem.LoadItemImageAsync(good);
 
                 if (!ShoppingManager.ShoppingList.ContainsKey(good))
-                    ShoppingManager.ShoppingList.Add(good, int.Parse(amount));
+                    ShoppingManager.ShoppingList.Add(good, quantity);
             }
         }
 
