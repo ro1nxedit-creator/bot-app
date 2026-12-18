@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Forms.Integration;
+using System.Windows.Threading;
+using OasisBot.Manager.Services;
+using Forms = System.Windows.Forms;
+
+namespace OasisBot.Manager
+{
+    public partial class MainWindow : Window
+    {
+        [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetParent(IntPtr child, IntPtr parent);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
+        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll")] static extern bool MoveWindow(IntPtr hwnd, int x, int y, int width, int height, bool repaint);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int command);
+        private readonly Dictionary<string, Process> processes = new Dictionary<string, Process>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
+        private readonly string botDir = ProfileService.GetBotDirectory();
+        private readonly DispatcherTimer statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        private bool polling;
+        private bool closing;
+
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            RefreshProfiles();
+            statusTimer.Tick += StatusTimer_Tick;
+            statusTimer.Start();
+            Message.Text = "Bot folder: " + botDir + "  •  Open an existing profile or type a new name.";
+        }
+
+        private void RefreshProfiles() { Profiles.ItemsSource = ProfileService.GetProfiles(botDir); Profiles.Text = "Default"; }
+        private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshProfiles();
+        private async void OpenProfile_Click(object sender, RoutedEventArgs e)
+        {
+            var profile = Profiles.Text.Trim();
+            if (string.IsNullOrWhiteSpace(profile) || profile.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || profile == "." || profile == "..") { Message.Text = "Enter a valid profile name."; return; }
+            if (processes.TryGetValue(profile, out var existing) && !existing.HasExited) { Message.Text = "This profile is already open in the manager."; return; }
+            var exe = Path.Combine(botDir, "OasisBot.exe");
+            if (!File.Exists(exe)) { Message.Text = "OasisBot.exe not found. Put the manager in the OasisBot folder."; return; }
+            OpenProfileButton.IsEnabled = false;
+            try
+            {
+                var psi = new ProcessStartInfo(exe) { WorkingDirectory = botDir, UseShellExecute = false };
+                psi.ArgumentList.Add("-p"); psi.ArgumentList.Add(profile);
+                var process = Process.Start(psi);
+                if (process == null) throw new InvalidOperationException("Could not start OasisBot.");
+                processes[profile] = process;
+                var panel = new Forms.Panel { Dock = Forms.DockStyle.Fill, BackColor = System.Drawing.Color.FromArgb(16, 22, 37) };
+                var host = new WindowsFormsHost { Child = panel };
+                var tab = new TabItem { Header = profile, Content = host, Tag = profile };
+                Tabs.Items.Add(tab); Tabs.SelectedItem = tab;
+                Message.Text = "Starting " + profile + "… wait for OasisBot to finish loading.";
+                // The bot can show a splash screen before its main window. Only embed the actual Main form.
+                IntPtr hwnd = IntPtr.Zero;
+                for (int i = 0; i < 240 && !closing && !process.HasExited; i++)
+                {
+                    await Task.Delay(500);
+                    if (closing) return;
+                    process.Refresh();
+                    hwnd = FindMainWindow(process.Id);
+                    if (hwnd != IntPtr.Zero) break;
+                }
+                if (hwnd == IntPtr.Zero) { Message.Text = "Could not embed the bot window. Check OasisBot for dialogs or startup errors."; return; }
+                int style = GetWindowLong(hwnd, -16); originalStyles[hwnd] = style;
+                SetParent(hwnd, panel.Handle);
+                SetWindowLong(hwnd, -16, (style & ~unchecked((int)0x80C00000)) | 0x40000000);
+                void ResizeBot() { if (!panel.IsDisposed) MoveWindow(hwnd, 0, 0, panel.ClientSize.Width, panel.ClientSize.Height, true); }
+                panel.Resize += (s, args) => ResizeBot();
+                ResizeBot(); ShowWindow(hwnd, 5);
+                Message.Text = "Embedded " + profile + ". The original bot controls are inside its tab.";
+            }
+            catch (Exception ex) { Message.Text = "Could not start profile: " + ex.Message; }
+            finally { OpenProfileButton.IsEnabled = true; }
+        }
+        private void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.Source == Tabs && AccountStatus != null)
+                AccountStatus.Text = "Checking account status…";
+        }
+
+        private async void StatusTimer_Tick(object sender, EventArgs e)
+        {
+            if (polling || closing) return;
+            if (!(Tabs.SelectedItem is TabItem selected) || !(selected.Tag is string profile) ||
+                !processes.TryGetValue(profile, out var process))
+            {
+                AccountStatus.Text = "No account selected";
+                return;
+            }
+            polling = true;
+            try
+            {
+                if (process.HasExited)
+                {
+                    AccountStatus.Text = profile + " • Bot process exited";
+                    return;
+                }
+                int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
+                if (port == 0)
+                {
+                    AccountStatus.Text = profile + " • Waiting for local bridge";
+                    return;
+                }
+                var response = await new BridgeClient(port).GetStatusAsync();
+                // Don't display an older tab's response after the user changes tabs.
+                if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+                var status = response?.status;
+                if (response?.ok != true || status == null || status.pid != process.Id ||
+                    !string.Equals(status.profile, profile, StringComparison.OrdinalIgnoreCase))
+                {
+                    AccountStatus.Text = profile + " • Bridge unavailable or identity mismatch";
+                    return;
+                }
+                string character = string.IsNullOrWhiteSpace(status.character) ? "No character" : status.character;
+                AccountStatus.Text = $"{profile} • {character} • {(status.online ? "Online" : "Offline")} • " +
+                    $"Bot: {(status.botRunning ? "Running" : "Stopped")} • Lv {status.level} • HP {status.hp}/{status.hpMax} • MP {status.mp}/{status.mpMax}";
+            }
+            catch (Exception)
+            {
+                if (!closing && ReferenceEquals(Tabs.SelectedItem, selected))
+                    AccountStatus.Text = profile + " • Unable to read status";
+            }
+            finally { polling = false; }
+        }
+
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc callback, IntPtr param);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int max);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetProp(IntPtr hwnd, string name);
+        delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr param);
+        private static IntPtr FindMainWindow(int pid)
+        {
+            IntPtr result = IntPtr.Zero;
+            EnumWindows((hwnd, param) => {
+                GetWindowThreadProcessId(hwnd, out var owner);
+                if (owner == (uint)pid && IsWindowVisible(hwnd) && GetProp(hwnd, "OasisBotManagerMainWindow") != IntPtr.Zero) { result = hwnd; return false; }
+                return true;
+            }, IntPtr.Zero);
+            return result;
+        }
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            closing = true;
+            statusTimer.Stop();
+            // Restore windows before the hosting controls are destroyed. Bots keep running independently.
+            foreach (var entry in originalStyles) { SetParent(entry.Key, IntPtr.Zero); SetWindowLong(entry.Key, -16, entry.Value); ShowWindow(entry.Key, 5); }
+        }
+    }
+}

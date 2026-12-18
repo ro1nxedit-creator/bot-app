@@ -1,0 +1,35 @@
+name: Build Windows
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: microsoft/setup-msbuild@v2
+      - name: Restore OasisBot
+        working-directory: OasisBot
+        run: msbuild OasisBot.sln /t:Restore /p:Configuration=Release /p:Platform=x86
+      - name: Build OasisBot
+        working-directory: OasisBot
+        run: msbuild OasisBot.sln /m /p:Configuration=Release /p:Platform=x86
+      - name: Build Xigncode host
+        working-directory: OasisBot
+        run: msbuild Library/RSBot.XigncodeHost/XigncodeHost.vcxproj /p:Configuration=Release /p:Platform=Win32
+      - name: Publish manager
+        run: dotnet publish Manager/OasisBot.Manager.csproj -c Release -r win-x64 --self-contained false -o manager-publish
+      - name: Assemble package
+        shell: pwsh
+        run: Copy-Item manager-publish/* OasisBot/Build/ -Recurse -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OasisBot-Windows
+          path: OasisBot/Build/
+          if-no-files-found: error

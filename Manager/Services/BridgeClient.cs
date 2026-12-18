@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Net.Sockets;
+using System.Text;
+using Newtonsoft.Json;
+using OasisBot.Manager.Models;
+
+namespace OasisBot.Manager.Services
+{
+    /// <summary>
+    /// عميل البريدج - بيكلم كل نسخة OasisBot على البورت بتاعها
+    /// كل رسالة JSON سطر واحد
+    /// </summary>
+    public class BridgeClient
+    {
+        private readonly int _port;
+        private readonly string _host = "127.0.0.1";
+
+        public BridgeClient(int port)
+        {
+            _port = port;
+        }
+
+        public async Task<BridgeResponse> SendAsync(string cmd, string name = null, string message = null, int timeoutMs = 3000)
+        {
+            if (_port <= 0)
+                return new BridgeResponse { ok = false, error = "Bridge port not set" };
+
+            try
+            {
+                using var client = new TcpClient();
+                var connectTask = client.ConnectAsync(_host, _port);
+                if (await Task.WhenAny(connectTask, Task.Delay(timeoutMs)) != connectTask)
+                    return new BridgeResponse { ok = false, error = "Connection timeout" };
+                await connectTask;
+
+                using var stream = client.GetStream();
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+                using var writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
+
+                var req = new BridgeRequest { cmd = cmd, name = name, message = message };
+                var json = JsonConvert.SerializeObject(req);
+                await writer.WriteLineAsync(json);
+
+                var lineTask = reader.ReadLineAsync();
+                if (await Task.WhenAny(lineTask, Task.Delay(timeoutMs)) != lineTask)
+                    return new BridgeResponse { ok = false, error = "Read timeout" };
+
+                var line = await lineTask;
+                if (string.IsNullOrWhiteSpace(line))
+                    return new BridgeResponse { ok = false, error = "Empty response" };
+
+                return JsonConvert.DeserializeObject<BridgeResponse>(line);
+            }
+            catch (Exception ex)
+            {
+                return new BridgeResponse { ok = false, error = ex.Message };
+            }
+        }
+
+        public Task<BridgeResponse> PingAsync() => SendAsync("ping");
+        public Task<BridgeResponse> GetStatusAsync() => SendAsync("getStatus");
+        public Task<BridgeResponse> StartBotAsync() => SendAsync("startBot");
+        public Task<BridgeResponse> StopBotAsync() => SendAsync("stopBot");
+        public Task<BridgeResponse> GetBotbasesAsync() => SendAsync("getBotbases");
+        public Task<BridgeResponse> SetBotbaseAsync(string name) => SendAsync("setBotbase", name: name);
+        public Task<BridgeResponse> GetLogsAsync() => SendAsync("getLogs");
+        public Task<BridgeResponse> ShutdownAsync() => SendAsync("shutdown");
+    }
+}

@@ -1,0 +1,59 @@
+namespace OasisBot.Manager.Models
+{
+    /// <summary>
+    /// حالة البوت اللي بترجع من البريدج
+    /// لازم تطابق BridgeStatus في OasisBot
+    /// </summary>
+    public class BotStatus
+    {
+        public string profile { get; set; }
+        public int pid { get; set; }
+        public string character { get; set; }
+        public bool online { get; set; }
+        public bool botRunning { get; set; }
+        public string botbase { get; set; }
+        public int hp { get; set; }
+        public int hpMax { get; set; }
+        public int mp { get; set; }
+        public int mpMax { get; set; }
+        public int level { get; set; }
+        public ulong gold { get; set; }
+        public string server { get; set; }
+        public bool ready { get; set; }
+        public string version { get; set; }
+        public long timestamp { get; set; }
+    }
+
+    public class BridgeResponse
+    {
+        public bool ok { get; set; }
+        public string error { get; set; }
+        public BotStatus status { get; set; }
+        public string[] botbases { get; set; }
+        public string[] logs { get; set; }
+    }
+
+    public class BridgeRequest
+    {
+        public string cmd { get; set; }
+        public string name { get; set; }
+        public string message { get; set; }
+    }
+
+    /// <summary>
+    /// معلومات أكاونت واحد في الـ Manager
+    /// </summary>
+    public class AccountInfo
+    {
+        public string ProfileName { get; set; }
+        public string BotExePath { get; set; }
+        public string BotWorkingDir { get; set; }
+        public int BridgePort { get; set; }
+        public System.Diagnostics.Process Process { get; set; }
+        public bool IsRunning => Process != null && !Process.HasExited;
+        public BotStatus Status { get; set; }
+        public string DisplayName => string.IsNullOrEmpty(Status?.character)
+            ? ProfileName
+            : $"{ProfileName} - {Status.character}";
+    }
+}

@@ -1,0 +1,71 @@
+// Bridge Protocol - JSON over TCP
+// Manager <-> OasisBot Bridge
+// كل رسالة JSON سطر واحد منتهي بـ \n
+
+namespace RSBot.Core.Bridge
+{
+    /// <summary>
+    /// أوامر الـ Manager للبوت
+    /// </summary>
+    public static class BridgeCommands
+    {
+        public const string Ping = "ping";
+        public const string GetStatus = "getStatus";
+        public const string StartBot = "startBot";
+        public const string StopBot = "stopBot";
+        public const string SetBotbase = "setBotbase";
+        public const string GetBotbases = "getBotbases";
+        public const string GetLogs = "getLogs";
+        public const string SendChat = "sendChat";
+        public const string GetCharacter = "getCharacter";
+        public const string Shutdown = "shutdown";
+    }
+
+    /// <summary>
+    /// رسالة واردة من الـ Manager
+    /// مثال: {"cmd":"startBot"}
+    /// مثال: {"cmd":"setBotbase","name":"Training"}
+    /// </summary>
+    public class BridgeRequest
+    {
+        public string cmd { get; set; }
+        public string name { get; set; }
+        public string message { get; set; }
+        public string profile { get; set; }
+    }
+
+    /// <summary>
+    /// حالة البوت اللي بترجع للـ Manager
+    /// </summary>
+    public class BridgeStatus
+    {
+        public string profile { get; set; }
+        public int pid { get; set; }
+        public string character { get; set; }
+        public bool online { get; set; }
+        public bool botRunning { get; set; }
+        public string botbase { get; set; }
+        public int hp { get; set; }
+        public int hpMax { get; set; }
+        public int mp { get; set; }
+        public int mpMax { get; set; }
+        public int level { get; set; }
+        public ulong gold { get; set; }
+        public string server { get; set; }
+        public bool ready { get; set; }
+        public string version { get; set; }
+        public long timestamp { get; set; }
+    }
+
+    /// <summary>
+    /// رد عام
+    /// </summary>
+    public class BridgeResponse
+    {
+        public bool ok { get; set; }
+        public string error { get; set; }
+        public BridgeStatus status { get; set; }
+        public string[] botbases { get; set; }
+        public string[] logs { get; set; }
+    }
+}
