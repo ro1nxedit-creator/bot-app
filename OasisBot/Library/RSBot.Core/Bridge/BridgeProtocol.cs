@@ -8,7 +8,7 @@ namespace RSBot.Core.Bridge
 {
     public static class BridgeProtocol
     {
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
     }
 
     /// <summary>
@@ -70,6 +70,11 @@ namespace RSBot.Core.Bridge
         public const string GetItemsProducts = "getItemsProducts";
         public const string SearchItems = "searchItems";
         public const string ItemsAction = "itemsAction";
+        public const string GetMap = "getMap";
+        public const string SetMap = "setMap";
+        public const string SetMapView = "setMapView";
+        public const string GetMapImage = "getMapImage";
+        public const string MapAction = "mapAction";
         public const string Shutdown = "shutdown";
     }
 
@@ -585,6 +590,46 @@ namespace RSBot.Core.Bridge
         public string lastActionMessage { get; set; }
     }
 
+    public class MapEntityInfo
+    {
+        public uint uniqueId { get; set; }
+        public string name { get; set; }
+        public string type { get; set; }
+        public int level { get; set; }
+        public double x { get; set; }
+        public double y { get; set; }
+        public double z { get; set; }
+        public double distance { get; set; }
+        public string rarity { get; set; }
+        public bool unique { get; set; }
+        public bool selected { get; set; }
+    }
+
+    public class MapSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public bool collisionDetection { get; set; }
+        public bool autoSelectUnique { get; set; }
+        public int viewType { get; set; }
+        public string regionName { get; set; }
+        public string position { get; set; }
+        public int sectorX { get; set; }
+        public int sectorY { get; set; }
+        public bool isDungeon { get; set; }
+        public bool debugMode { get; set; }
+        public bool navMeshReady { get; set; }
+        public int mapWidth { get; set; }
+        public int mapHeight { get; set; }
+        public int entityCount { get; set; }
+        public int uniqueCount { get; set; }
+        public bool entitiesTruncated { get; set; }
+        public MapEntityInfo[] entities { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class InventoryContainerInfo
     {
         public int index { get; set; }
@@ -662,6 +707,9 @@ namespace RSBot.Core.Bridge
         public PartySettings party { get; set; }
         public InventorySettings inventory { get; set; }
         public ItemsSettings items { get; set; }
+        public MapSettings map { get; set; }
+        public string mapImage { get; set; }
+        public string mapFrameToken { get; set; }
         public Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }

@@ -16,9 +16,10 @@ namespace RSBot.Map.Views
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                components?.Dispose();
+                RSBot.Core.Bridge.MapBridge.RefreshView = null;
             }
             base.Dispose(disposing);
         }
@@ -85,6 +86,7 @@ namespace RSBot.Map.Views
             comboViewType.IntegralHeight = false;
             comboViewType.ItemHeight = 17;
             comboViewType.Items.AddRange(new object[] { "Monsters", "Players", "Party", "NPCs", "COS", "Portals", "All" });
+            comboViewType.SelectedIndexChanged += comboViewType_SelectedIndexChanged;
             comboViewType.Location = new System.Drawing.Point(81, 14);
             comboViewType.Name = "comboViewType";
             comboViewType.Radius = 5;

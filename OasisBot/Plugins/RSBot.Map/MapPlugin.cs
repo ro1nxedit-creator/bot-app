@@ -12,6 +12,7 @@ namespace RSBot.Map
         {
             Instance = this;
             Manager = new MapManager();
+            MapBridgeIntegration.Register();
         }
 
         public void OnLoadCharacter()

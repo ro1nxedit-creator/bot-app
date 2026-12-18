@@ -4,8 +4,10 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.IO;
 using System.Windows.Forms;
 using RSBot.Core;
+using RSBot.Core.Bridge;
 using RSBot.Core.Client;
 using RSBot.Core.Client.ReferenceObjects;
 using RSBot.Core.Components;
@@ -53,6 +55,9 @@ public partial class Main : DoubleBufferedControl
     ///     The Y Sector identifier
     /// </summary>
     private byte _currentYSec;
+    private ushort _currentRegionId;
+    private short _currentWorldId;
+    private short _currentLayerId;
 
     /// <summary>
     ///     The map points
@@ -91,6 +96,8 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private bool _isUniqueSpotted = false;
 
+    private bool _loadingSettings;
+
     /// <summary>
     ///     Initializes a new instance of the <see cref="Main" /> class.
     /// </summary>
@@ -109,9 +116,12 @@ public partial class Main : DoubleBufferedControl
         bufferedGraphics = bufferedGraphicsContext.Allocate(mapCanvas.CreateGraphics(), mapCanvas.ClientRectangle);
 
         // All
-        comboViewType.SelectedIndex = 6;
+        _loadingSettings = true;
+        comboViewType.SelectedIndex = MapBridgeIntegration.CurrentViewType;
         checkEnableCollisions.Checked = Kernel.EnableCollisionDetection;
+        _loadingSettings = false;
         tabNavMeshViewer.Visible = Kernel.Debug;
+        MapBridge.RefreshView = RefreshFromBridge;
 
         if (Kernel.Debug)
         {
@@ -453,14 +463,23 @@ public partial class Main : DoubleBufferedControl
             tempY = p.GetSectorFromOffset(p.YOffset);
         }
 
-        if (tempX == _currentXSec && tempY == _currentYSec)
+        if (!p.Region.IsDungeon && _currentSectorGraphic != null && tempX == _currentXSec && tempY == _currentYSec &&
+            p.Region.Id == _currentRegionId && p.WorldId == _currentWorldId && p.LayerId == _currentLayerId)
             return;
 
         _currentXSec = tempX;
         _currentYSec = tempY;
+        _currentRegionId = p.Region.Id;
+        _currentWorldId = p.WorldId;
+        _currentLayerId = p.LayerId;
+        _currentSectorGraphic?.Dispose();
+        _currentSectorGraphic = null;
 
         if (_cachedImages.Count >= 25)
+        {
+            foreach (var image in _cachedImages.Values) image.Dispose();
             _cachedImages.Clear();
+        }
 
         try
         {
@@ -473,14 +492,10 @@ public partial class Main : DoubleBufferedControl
             var dungeonName = string.Empty;
             if (p.Region.IsDungeon)
             {
-                if (!p.TryGetNavMeshTransform(out var pTransform))
-                    return;
-
-                if (pTransform.Instance is not NavMeshInstBlock dungeonBlock)
-                    return;
-
-                if (dungeonBlock.Parent is not NavMeshDungeon dungeon)
-                    return;
+                if (!p.TryGetNavMeshTransform(out var pTransform) ||
+                    pTransform.Instance is not NavMeshInstBlock dungeonBlock ||
+                    dungeonBlock.Parent is not NavMeshDungeon dungeon)
+                    throw new InvalidOperationException("Dungeon minimap data is not ready.");
 
                 floorName = dungeon.FloorStringIDs[dungeonBlock.FloorIndex]; //e.g "DH_A01_FLOOR01"
                 var roomName = dungeon.RoomStringIDs[dungeonBlock.RoomIndex];
@@ -516,6 +531,8 @@ public partial class Main : DoubleBufferedControl
         }
         catch (Exception e)
         {
+            _currentSectorGraphic?.Dispose();
+            _currentSectorGraphic = null;
             Log.Warn($"Error in minimap: {e.Message}");
         }
     }
@@ -624,19 +641,103 @@ public partial class Main : DoubleBufferedControl
 
     private void mapCanvas_MouseClick(object sender, MouseEventArgs e)
     {
-        if (!Game.Ready)
+        MoveToMapPointNormalized(e.X / (float)mapCanvas.Width, e.Y / (float)mapCanvas.Height);
+    }
+
+    public void MoveToMapPointNormalized(float normalizedX, float normalizedY)
+    {
+        if (!Game.Ready || Game.Player == null)
             return;
 
-        var position = Game.Player.Movement.Source;
-        position.XOffset =
-            Game.Player.Movement.Source.XOffset + (mapCanvas.Width / 2f - e.X) / SectorSize * 192f * 10 * -1f;
-        position.YOffset = Game.Player.Movement.Source.YOffset + (mapCanvas.Height / 2f - e.Y) / SectorSize * 192f * 10;
+        normalizedX = Math.Clamp(normalizedX, 0f, 1f);
+        normalizedY = Math.Clamp(normalizedY, 0f, 1f);
+        MoveToMapPointFromFrame(normalizedX, normalizedY, Game.Player.Movement.Source, mapCanvas.Width, mapCanvas.Height);
+    }
 
+    public void MoveToMapPointFromFrame(float normalizedX, float normalizedY, Position origin, int width, int height)
+    {
+        var position = origin;
+        position.XOffset += (width / 2f - normalizedX * width) / SectorSize * 192f * 10 * -1f;
+        position.YOffset += (height / 2f - normalizedY * height) / SectorSize * 192f * 10;
         Game.Player.MoveTo(position, false);
+    }
+
+    public void RefreshMapForBridge()
+    {
+        if (Game.Player != null)
+            RedrawMap();
+    }
+
+    public string CurrentRegionName => _regionName;
+    public bool HasMapGraphic => _currentSectorGraphic != null;
+    public int MapWidth => mapCanvas.Width;
+    public int MapHeight => mapCanvas.Height;
+
+    public byte[] CaptureMapPng()
+    {
+        if (Game.Player == null || _mapEntityImages == null || mapCanvas.Width <= 0 || mapCanvas.Height <= 0)
+            return null;
+
+        using var bitmap = new Bitmap(mapCanvas.Width, mapCanvas.Height, PixelFormat.Format32bppArgb);
+        using var graphics = Graphics.FromImage(bitmap);
+        graphics.Clear(Color.Black);
+        RedrawMap();
+        DrawObjects(graphics);
+
+        using var font = new Font(Font, FontStyle.Bold);
+        var text = Game.Player.Position.ToString();
+        var measuredText = graphics.MeasureString(text, font);
+        var x = mapCanvas.Width - measuredText.Width;
+        graphics.DrawString(_regionName ?? string.Empty, font, Brushes.Black, 12, 7);
+        graphics.DrawString(_regionName ?? string.Empty, font, Brushes.White, 10, 5);
+        graphics.DrawString(text, font, Brushes.Black, x - 8, 21 - measuredText.Height / 2);
+        graphics.DrawString(text, font, Brushes.White, x - 10, 20 - measuredText.Height / 2);
+
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, ImageFormat.Png);
+        return stream.ToArray();
+    }
+
+    public void ResetNavMeshToPlayer()
+    {
+        if (Game.Player?.Position.TryGetNavMeshTransform(out var playerTransform) == true)
+            _navMeshRenderer?.Update(playerTransform);
+    }
+
+    public void RefreshFromBridge()
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new System.Action(RefreshFromBridge));
+            return;
+        }
+
+        _loadingSettings = true;
+        try
+        {
+            comboViewType.SelectedIndex = Math.Clamp(MapBridgeIntegration.CurrentViewType, 0, 6);
+            checkEnableCollisions.Checked = Kernel.EnableCollisionDetection;
+            _autoSelectUnqiue = PlayerConfig.Profile.AutoSelectUniqueOnMap;
+            checkBoxAutoSelectUniques.Checked = _autoSelectUnqiue;
+            checkBoxAutoSelectUniques.Enabled = Game.Player != null;
+            timerUniqueChecker.Enabled = _autoSelectUnqiue && Game.Player != null;
+        }
+        finally
+        {
+            _loadingSettings = false;
+        }
+    }
+
+    private void comboViewType_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        if (!_loadingSettings && comboViewType.SelectedIndex >= 0)
+            MapBridgeIntegration.CurrentViewType = comboViewType.SelectedIndex;
     }
 
     private void checkEnableCollisions_CheckedChanged(object sender, EventArgs e)
     {
+        if (_loadingSettings)
+            return;
         Kernel.EnableCollisionDetection = checkEnableCollisions.Checked;
     }
 
@@ -647,8 +748,10 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e"></param>
     private void Main_Load(object sender, EventArgs e)
     {
+        _loadingSettings = true;
         _autoSelectUnqiue = PlayerConfig.Profile.AutoSelectUniqueOnMap;
         checkBoxAutoSelectUniques.Checked = _autoSelectUnqiue;
+        _loadingSettings = false;
 
         checkBoxAutoSelectUniques.Enabled = Game.Player != null;
         timerUniqueChecker.Enabled = _autoSelectUnqiue && Game.Player != null;
@@ -670,7 +773,10 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     public void InitUniqueObjects()
     {
+        _loadingSettings = true;
         _autoSelectUnqiue = PlayerConfig.Profile.AutoSelectUniqueOnMap;
+        checkBoxAutoSelectUniques.Checked = _autoSelectUnqiue;
+        _loadingSettings = false;
 
         checkBoxAutoSelectUniques.Enabled = true;
         timerUniqueChecker.Enabled = _autoSelectUnqiue;
@@ -681,6 +787,8 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private void checkBoxAutoSelectUniques_CheckedChanged(object sender, EventArgs e)
     {
+        if (_loadingSettings)
+            return;
         PlayerConfig.Profile.AutoSelectUniqueOnMap = checkBoxAutoSelectUniques.Checked;
         PlayerConfig.Save();
         _autoSelectUnqiue = checkBoxAutoSelectUniques.Checked;

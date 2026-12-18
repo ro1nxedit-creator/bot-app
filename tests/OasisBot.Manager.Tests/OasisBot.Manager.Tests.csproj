@@ -30,6 +30,7 @@
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/PartyBridgeContract.cs" Link="Contracts/PartyBridgeContract.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/InventoryBridgeContract.cs" Link="Contracts/InventoryBridgeContract.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/ItemsBridgeContract.cs" Link="Contracts/ItemsBridgeContract.cs" />
+    <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/MapBridgeContract.cs" Link="Contracts/MapBridgeContract.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Bridge/TrainingBridgeContract.cs" Link="Contracts/TrainingBridgeContract.cs" />
     <Compile Include="../../OasisBot/Library/RSBot.Core/Objects/MonsterRarity.cs" Link="Contracts/MonsterRarity.cs" />
   </ItemGroup>

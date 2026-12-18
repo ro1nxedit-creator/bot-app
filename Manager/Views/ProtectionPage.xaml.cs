@@ -38,7 +38,7 @@ namespace OasisBot.Manager.Views
                 ContentPanel.IsEnabled = false;
                 ContentPanel.Opacity = 0.55;
                 DisconnectedPanel.Visibility = Visibility.Visible;
-                DisconnectedText.Text = "Install the matching full bot update (bridge protocol v8), then reopen this profile.";
+                DisconnectedText.Text = "Install the matching full bot update (bridge protocol v9), then reopen this profile.";
                 SessionText.Text = "Protection state unavailable";
                 SetConnectionState(false, "DISCONNECTED", "Protection bridge unavailable", true);
                 UpdateActions();

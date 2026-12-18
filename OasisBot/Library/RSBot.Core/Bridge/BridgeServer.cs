@@ -551,6 +551,51 @@ namespace RSBot.Core.Bridge
                         if (itemsActionError != null) return new BridgeResponse { ok = false, error = itemsActionError };
                         return ItemsResponse();
 
+                    case BridgeCommands.GetMap:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (MapBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Map plugin unavailable" };
+                        return MapResponse();
+
+                    case BridgeCommands.SetMap:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || MapBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Map plugin unavailable" };
+                        var mapOptionError = MapBridge.SetOption(req.name, req.value.Value);
+                        if (mapOptionError != null) return new BridgeResponse { ok = false, error = mapOptionError };
+                        return MapResponse();
+
+                    case BridgeCommands.SetMapView:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || MapBridge.SetViewType == null)
+                            return new BridgeResponse { ok = false, error = "View type or Map plugin unavailable" };
+                        if (req.number.Value < 0 || req.number.Value > 6 || decimal.Truncate(req.number.Value) != req.number.Value)
+                            return new BridgeResponse { ok = false, error = "Invalid map view type" };
+                        var mapViewError = MapBridge.SetViewType((int)req.number.Value);
+                        if (mapViewError != null) return new BridgeResponse { ok = false, error = mapViewError };
+                        return MapResponse();
+
+                    case BridgeCommands.GetMapImage:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (MapBridge.GetImage == null)
+                            return new BridgeResponse { ok = false, error = "Map plugin unavailable" };
+                        return MapImageResponse(MapBridge.GetImage());
+
+                    case BridgeCommands.MapAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || MapBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Map plugin unavailable" };
+                        if (req.name == "moveTo" && (!req.x.HasValue || !req.y.HasValue || string.IsNullOrEmpty(req.message)))
+                            return new BridgeResponse { ok = false, error = "A map point and frame token are required" };
+                        var mapActionError = MapBridge.RunAction(req.name, req.x ?? 0, req.y ?? 0, req.message);
+                        if (mapActionError != null) return new BridgeResponse { ok = false, error = mapActionError };
+                        return MapResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -624,6 +669,28 @@ namespace RSBot.Core.Bridge
                 ok = true,
                 status = BuildStatus(),
                 party = PartyBridge.GetState?.Invoke()
+            };
+        }
+
+        private static BridgeResponse MapImageResponse(MapFrame frame)
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                mapImage = frame?.Image,
+                mapFrameToken = frame?.Token
+            };
+        }
+
+        private static BridgeResponse MapResponse(string mapImage = null)
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                map = MapBridge.GetState?.Invoke(),
+                mapImage = mapImage
             };
         }
 
