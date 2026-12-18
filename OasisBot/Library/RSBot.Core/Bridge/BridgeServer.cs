@@ -335,6 +335,49 @@ namespace RSBot.Core.Bridge
                             skillIcons = SkillsBridge.GetIcons(req.iconKeys)
                         };
 
+                    case BridgeCommands.GetProtection:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (ProtectionBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Protection plugin unavailable" };
+                        return ProtectionResponse();
+
+                    case BridgeCommands.SetProtection:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || ProtectionBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Protection plugin unavailable" };
+                        var protectionOptionError = ProtectionBridge.SetOption(req.name, req.value.Value);
+                        if (protectionOptionError != null) return new BridgeResponse { ok = false, error = protectionOptionError };
+                        return ProtectionResponse();
+
+                    case BridgeCommands.SetProtectionNumber:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || ProtectionBridge.SetNumber == null)
+                            return new BridgeResponse { ok = false, error = "Value or Protection plugin unavailable" };
+                        var protectionNumberError = ProtectionBridge.SetNumber(req.name, req.number.Value);
+                        if (protectionNumberError != null) return new BridgeResponse { ok = false, error = protectionNumberError };
+                        return ProtectionResponse();
+
+                    case BridgeCommands.SetProtectionSkill:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || req.number.Value < 0 || req.number.Value > uint.MaxValue || decimal.Truncate(req.number.Value) != req.number.Value || ProtectionBridge.SetSkill == null)
+                            return new BridgeResponse { ok = false, error = "Skill or Protection plugin unavailable" };
+                        var protectionSkillError = ProtectionBridge.SetSkill(req.name, (uint)req.number.Value);
+                        if (protectionSkillError != null) return new BridgeResponse { ok = false, error = protectionSkillError };
+                        return ProtectionResponse();
+
+                    case BridgeCommands.ProtectionAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || ProtectionBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Protection plugin unavailable" };
+                        var protectionActionError = ProtectionBridge.RunAction(req.name);
+                        if (protectionActionError != null) return new BridgeResponse { ok = false, error = protectionActionError };
+                        return ProtectionResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -388,6 +431,16 @@ namespace RSBot.Core.Bridge
                 ok = true,
                 status = BuildStatus(),
                 skills = SkillsBridge.GetState?.Invoke()
+            };
+        }
+
+        private static BridgeResponse ProtectionResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                protection = ProtectionBridge.GetState?.Invoke()
             };
         }
 

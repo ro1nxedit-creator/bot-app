@@ -1,4 +1,5 @@
-﻿using RSBot.Core.Plugins;
+﻿using RSBot.Core.Bridge;
+using RSBot.Core.Plugins;
 using RSBot.Protection.Components.Pet;
 using RSBot.Protection.Components.Player;
 using RSBot.Protection.Components.Town;
@@ -14,6 +15,7 @@ namespace RSBot.Protection
         public void Initialize()
         {
             Instance = this;
+            ProtectionBridgeIntegration.Register();
             Manager = new ProtectionManager();
 
             //Player handlers

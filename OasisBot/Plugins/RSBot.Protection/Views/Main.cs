@@ -1,10 +1,12 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using RSBot.Core;
+using RSBot.Core.Bridge;
 using RSBot.Core.Event;
 using RSBot.Core.Objects.Skill;
+using SkillInfo = RSBot.Core.Objects.Skill.SkillInfo;
 using RSBot.Protection.Components.Player;
 using SDUI.Controls;
 using CheckBox = SDUI.Controls.CheckBox;
@@ -18,6 +20,9 @@ public partial class Main : DoubleBufferedControl
     {
         InitializeComponent();
         SubscribeEvents();
+        ProtectionBridge.RefreshView = RefreshFromBridge;
+        StatPointsHandler.RunningChanged += OnStatIncreaseRunningChanged;
+        UpdateStatRunButton();
     }
 
     /// <summary>
@@ -389,6 +394,9 @@ public partial class Main : DoubleBufferedControl
 
     private void buttonRun_Click(object sender, EventArgs e)
     {
+        if (StatPointsHandler.IsRunning)
+            _statIncreaseRunning = true;
+
         if (_statIncreaseRunning)
         {
             buttonRun.Text = "Run";
@@ -400,7 +408,6 @@ public partial class Main : DoubleBufferedControl
             return;
         }
 
-        StatPointsHandler.CancellationRequested = false;
         var stepSize = numIncInt.Value + numIncStr.Value;
 
         if (stepSize == 0)
@@ -417,7 +424,8 @@ public partial class Main : DoubleBufferedControl
         if (availableSteps == 0)
             return;
 
-        Task.Run(() => StatPointsHandler.IncreaseStatPoints((int)availableSteps));
+        if (!StatPointsHandler.TryStart((int)availableSteps))
+            return;
 
         _statIncreaseRunning = true;
 
@@ -431,9 +439,47 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e"></param>
     private void Main_Load(object sender, EventArgs e)
     {
+        RefreshFromBridge();
+    }
+
+    private void RefreshFromBridge()
+    {
+        if (InvokeRequired)
+        {
+            Invoke(RefreshFromBridge);
+            return;
+        }
+
         _settingsLoaded = false;
-        LoadSettings();
-        _settingsLoaded = true;
+        try
+        {
+            LoadSettings();
+        }
+        finally
+        {
+            _settingsLoaded = true;
+        }
+
+        RefreshSkills();
+        UpdateStatRunButton();
+    }
+
+    private void OnStatIncreaseRunningChanged(bool running)
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new Action<bool>(OnStatIncreaseRunningChanged), running);
+            return;
+        }
+
+        _statIncreaseRunning = running;
+        UpdateStatRunButton();
+    }
+
+    private void UpdateStatRunButton()
+    {
+        _statIncreaseRunning = StatPointsHandler.IsRunning;
+        buttonRun.Text = _statIncreaseRunning ? "Cancel" : "Run";
     }
 
     #region Fields

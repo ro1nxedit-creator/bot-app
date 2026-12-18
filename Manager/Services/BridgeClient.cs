@@ -16,7 +16,7 @@ namespace OasisBot.Manager.Services
     /// </summary>
     public class BridgeClient
     {
-        public const int RequiredProtocolVersion = 4;
+        public const int RequiredProtocolVersion = 5;
         private readonly int _port;
         private readonly string _host = "127.0.0.1";
 
@@ -84,6 +84,11 @@ namespace OasisBot.Manager.Services
         public Task<BridgeResponse> SetSkillsListAsync(string profile, int pid, string name, int rarityIndex, uint[] skillIds) => SendAsync("setSkillsList", name: name, profile: profile, expectedPid: pid, rarityIndex: rarityIndex, skillIds: skillIds.Select(id => checked((int)id)).ToArray());
         public Task<BridgeResponse> SkillsActionAsync(string profile, int pid, string action, uint skillId, uint? memberId = null) => SendAsync("skillsAction", name: action, profile: profile, expectedPid: pid, number: skillId, memberId: memberId);
         public Task<BridgeResponse> GetSkillIconsAsync(string profile, int pid, string[] iconKeys) => SendAsync("getSkillIcons", profile: profile, expectedPid: pid, iconKeys: iconKeys);
+        public Task<BridgeResponse> GetProtectionAsync(string profile, int pid) => SendAsync("getProtection", profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SetProtectionAsync(string profile, int pid, string name, bool value) => SendAsync("setProtection", name: name, profile: profile, expectedPid: pid, value: value);
+        public Task<BridgeResponse> SetProtectionNumberAsync(string profile, int pid, string name, decimal number) => SendAsync("setProtectionNumber", name: name, profile: profile, expectedPid: pid, number: number);
+        public Task<BridgeResponse> SetProtectionSkillAsync(string profile, int pid, string name, uint skillId) => SendAsync("setProtectionSkill", name: name, profile: profile, expectedPid: pid, number: skillId);
+        public Task<BridgeResponse> ProtectionActionAsync(string profile, int pid, string action) => SendAsync("protectionAction", name: action, profile: profile, expectedPid: pid);
         public Task<BridgeResponse> PingAsync() => SendAsync("ping");
         public Task<BridgeResponse> GetStatusAsync() => SendAsync("getStatus");
         public Task<BridgeResponse> StartBotAsync() => SendAsync("startBot");

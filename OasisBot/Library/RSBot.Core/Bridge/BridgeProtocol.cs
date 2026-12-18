@@ -8,7 +8,7 @@ namespace RSBot.Core.Bridge
 {
     public static class BridgeProtocol
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
     }
 
     /// <summary>
@@ -47,6 +47,11 @@ namespace RSBot.Core.Bridge
         public const string SetSkillsList = "setSkillsList";
         public const string SkillsAction = "skillsAction";
         public const string GetSkillIcons = "getSkillIcons";
+        public const string GetProtection = "getProtection";
+        public const string SetProtection = "setProtection";
+        public const string SetProtectionNumber = "setProtectionNumber";
+        public const string SetProtectionSkill = "setProtectionSkill";
+        public const string ProtectionAction = "protectionAction";
         public const string Shutdown = "shutdown";
     }
 
@@ -282,6 +287,67 @@ namespace RSBot.Core.Bridge
         public string lastActionMessage { get; set; }
     }
 
+    public class ProtectionSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public int playerHp { get; set; }
+        public int playerHpMax { get; set; }
+        public int playerMp { get; set; }
+        public int playerMpMax { get; set; }
+        public int statPoints { get; set; }
+        public bool growthPetPresent { get; set; }
+        public bool fellowPetPresent { get; set; }
+        public bool statIncreaseRunning { get; set; }
+        public SkillChoice[] protectionSkills { get; set; }
+        public uint hpSkillId { get; set; }
+        public uint mpSkillId { get; set; }
+        public uint badStatusSkillId { get; set; }
+        public bool useHpPotions { get; set; }
+        public int minHpPotionPercent { get; set; }
+        public int minHpPotionsLeft { get; set; }
+        public bool useMpPotions { get; set; }
+        public int minMpPotionPercent { get; set; }
+        public int minMpPotionsLeft { get; set; }
+        public bool useVigorHp { get; set; }
+        public int minPlayerHpVigorPercent { get; set; }
+        public bool useVigorMp { get; set; }
+        public int minPlayerMpVigorPercent { get; set; }
+        public bool useUniversalPills { get; set; }
+        public bool useAbnormalStatePotion { get; set; }
+        public bool useSkillHp { get; set; }
+        public int minSkillHpPercent { get; set; }
+        public bool useSkillMp { get; set; }
+        public int minSkillMpPercent { get; set; }
+        public bool useBadStatusSkill { get; set; }
+        public bool autoIncreaseStr { get; set; }
+        public int pointsToStr { get; set; }
+        public bool autoIncreaseInt { get; set; }
+        public int pointsToInt { get; set; }
+        public bool usePetHp { get; set; }
+        public int minPetHpPercent { get; set; }
+        public bool usePetHgp { get; set; }
+        public int minPetHgpPercent { get; set; }
+        public bool autoSummonAttackPet { get; set; }
+        public bool autoReviveAttackPet { get; set; }
+        public bool returnOnFullPetInventory { get; set; }
+        public bool checkDead { get; set; }
+        public int deadTimeoutSeconds { get; set; }
+        public bool checkDurability { get; set; }
+        public bool checkInventoryFull { get; set; }
+        public bool checkNoArrows { get; set; }
+        public bool checkNoHpPotions { get; set; }
+        public bool checkNoMpPotions { get; set; }
+        public bool checkLevelUp { get; set; }
+        public bool stopBotOnReturnToTown { get; set; }
+        public bool increaseWhenBotStopped { get; set; }
+        public bool checkShardFatigue { get; set; }
+        public int shardFatigueMinToDc { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class GeneralBridgeState
     {
         public bool ClientRunning { get; set; }
@@ -295,6 +361,7 @@ namespace RSBot.Core.Bridge
         public GeneralSettings general { get; set; }
         public TrainingSettings training { get; set; }
         public SkillsSettings skills { get; set; }
+        public ProtectionSettings protection { get; set; }
         public Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }

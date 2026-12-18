@@ -16,6 +16,9 @@
             if (disposing && (components != null))
             {
                 components.Dispose();
+                RSBot.Protection.Components.Player.StatPointsHandler.RunningChanged -= OnStatIncreaseRunningChanged;
+                if (RSBot.Core.Bridge.ProtectionBridge.RefreshView == (System.Action)RefreshFromBridge)
+                    RSBot.Core.Bridge.ProtectionBridge.RefreshView = null;
             }
             base.Dispose(disposing);
         }

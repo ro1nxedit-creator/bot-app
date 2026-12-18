@@ -9,7 +9,16 @@ namespace RSBot.Protection.Components.Player;
 
 public class StatPointsHandler
 {
-    public static bool CancellationRequested;
+    public static volatile bool CancellationRequested;
+    private static readonly object RunningLock = new();
+    private static bool _isRunning;
+
+    public static bool IsRunning
+    {
+        get { lock (RunningLock) return _isRunning; }
+    }
+
+    public static event Action<bool> RunningChanged;
 
     /// <summary>
     ///     Initializes this instance.
@@ -38,47 +47,78 @@ public class StatPointsHandler
 
         var levelUps = Game.Player.Level - oldLevel;
 
-        Task.Run(() => IncreaseStatPoints(levelUps));
+        TryStart(levelUps);
     }
 
-    public static void IncreaseStatPoints(int stepCount)
+    // Reserve synchronously before scheduling so the original view and Manager
+    // cannot both report success or clear a cancellation for the same batch.
+    public static bool TryStart(int stepCount)
     {
-        var incStr = PlayerConfig.Profile.Protection.AutoIncreaseStr;
-        var incInt = PlayerConfig.Profile.Protection.AutoIncreaseInt;
-
-        var numStr = PlayerConfig.Profile.Protection.PointsToStr;
-        var numInt = PlayerConfig.Profile.Protection.PointsToInt;
-
-        for (var iLevelUp = 0; iLevelUp < stepCount; iLevelUp++)
+        var player = Game.Player;
+        if (stepCount <= 0 || !Game.Ready || player == null)
+            return false;
+        lock (RunningLock)
         {
-            if (CancellationRequested)
+            if (_isRunning)
+                return false;
+            CancellationRequested = false;
+            _isRunning = true;
+        }
+        Task.Run(() => IncreaseStatPoints(stepCount, player));
+        return true;
+    }
+
+    private static void IncreaseStatPoints(int stepCount, RSBot.Core.Objects.Player player)
+    {
+        try
+        {
+            RunningChanged?.Invoke(true);
+            if (CancellationRequested || !Game.Ready || !ReferenceEquals(Game.Player, player))
                 return;
-            if (incStr && numStr > 0)
-                for (var i = 0; i < numStr; i++)
-                {
-                    if (CancellationRequested)
-                        return;
+            var incStr = PlayerConfig.Profile.Protection.AutoIncreaseStr;
+            var incInt = PlayerConfig.Profile.Protection.AutoIncreaseInt;
 
-                    Log.Notify($"Auto. increasing stat STR to {Game.Player.Strength + 1}");
+            var numStr = PlayerConfig.Profile.Protection.PointsToStr;
+            var numInt = PlayerConfig.Profile.Protection.PointsToInt;
 
-                    IncreaseStr();
+            for (var iLevelUp = 0; iLevelUp < stepCount; iLevelUp++)
+            {
+                if (CancellationRequested || !Game.Ready || !ReferenceEquals(Game.Player, player))
+                    return;
+                if (incStr && numStr > 0)
+                    for (var i = 0; i < numStr; i++)
+                    {
+                        if (CancellationRequested || !Game.Ready || !ReferenceEquals(Game.Player, player))
+                            return;
 
-                    //Make sure the user has time to cancel, otherwise it's just too fast (but would still work due to the callback await)
-                    Thread.Sleep(500);
-                }
+                        Log.Notify($"Auto. increasing stat STR to {Game.Player.Strength + 1}");
 
-            if (incInt && numInt > 0)
-                for (var i = 0; i < numInt; i++)
-                {
-                    if (CancellationRequested)
-                        return;
+                        IncreaseStr();
 
-                    Log.Notify($"Auto. increasing stat INT to {Game.Player.Intelligence + 1}");
+                        //Make sure the user has time to cancel, otherwise it's just too fast (but would still work due to the callback await)
+                        Thread.Sleep(500);
+                    }
 
-                    IncreaseInt();
+                if (incInt && numInt > 0)
+                    for (var i = 0; i < numInt; i++)
+                    {
+                        if (CancellationRequested || !Game.Ready || !ReferenceEquals(Game.Player, player))
+                            return;
 
-                    Thread.Sleep(500);
-                }
+                        Log.Notify($"Auto. increasing stat INT to {Game.Player.Intelligence + 1}");
+
+                        IncreaseInt();
+
+                        Thread.Sleep(500);
+                    }
+            }
+        }
+        finally
+        {
+            CancellationRequested = false;
+            lock (RunningLock)
+                _isRunning = false;
+            RunningChanged?.Invoke(false);
         }
     }
 
