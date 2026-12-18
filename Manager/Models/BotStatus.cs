@@ -21,6 +21,7 @@ namespace OasisBot.Manager.Models
         public string server { get; set; }
         public bool ready { get; set; }
         public string version { get; set; }
+        public int protocolVersion { get; set; }
         public long timestamp { get; set; }
     }
 
@@ -44,6 +45,15 @@ namespace OasisBot.Manager.Models
         public decimal loginDelay { get; set; }
         public decimal waitAfterDc { get; set; }
         public decimal queueLeft { get; set; }
+        public string silkroadPath { get; set; }
+        public int clientType { get; set; }
+        public bool clientRunning { get; set; }
+        public bool clientless { get; set; }
+        public bool clientVisible { get; set; }
+        public bool pending { get; set; }
+        public bool pathValid { get; set; }
+        public string version { get; set; }
+        public string lastActionError { get; set; }
     }
 
     public class BridgeResponse
@@ -54,6 +64,7 @@ namespace OasisBot.Manager.Models
         public BotStatus status { get; set; }
         public string[] botbases { get; set; }
         public string[] logs { get; set; }
+        public string[] clientTypes { get; set; }
     }
 
     public class BridgeRequest

@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'Manager/**'
+      - 'tests/**'
       - '.github/workflows/build-manager.yml'
   pull_request:
     paths:
       - 'Manager/**'
+      - 'tests/**'
       - '.github/workflows/build-manager.yml'
   workflow_dispatch:
 permissions:
@@ -19,6 +21,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Run Manager tests
+        run: dotnet test tests/OasisBot.Manager.Tests/OasisBot.Manager.Tests.csproj -c Release
       - name: Publish manager only
         run: dotnet publish Manager/OasisBot.Manager.csproj -c Release -r win-x64 --self-contained false -o manager-publish
       - name: Check manager files

@@ -22,6 +22,7 @@ internal partial class Main : DoubleBufferedControl
 {
     private bool _clientVisible;
     private bool _clientlessActionPending;
+    private bool _bridgeActionPending;
     private static int _reloginSeq;
 
     /// <summary>
@@ -68,6 +69,12 @@ internal partial class Main : DoubleBufferedControl
         }
         GeneralBridge.SetOption = ApplyBridgeOption;
         GeneralBridge.SetNumber = ApplyBridgeNumber;
+        GeneralBridge.GetState = BuildBridgeState;
+        GeneralBridge.SetPath = ApplyBridgePath;
+        GeneralBridge.SetClientType = ApplyBridgeClientType;
+        GeneralBridge.RunAction = ApplyBridgeAction;
+        GeneralBridge.TogglePending = ApplyBridgeTogglePending;
+        GeneralBridge.LastActionError = null;
         comboBoxClientType.Items.AddRange(Enum.GetNames(typeof(GameClientType)));
         comboCharacter.SelectedIndex = 0;
 
@@ -215,6 +222,7 @@ internal partial class Main : DoubleBufferedControl
             case "staticCaptchaEnabled": checkEnableStaticCaptcha.Checked = value; break;
             default: return "Unknown General option";
         }
+        GeneralBridge.LastActionError = null;
         return null;
     }
 
@@ -229,7 +237,164 @@ internal partial class Main : DoubleBufferedControl
             case "queueLeft": if (value < 0 || value > 9999 || decimal.Truncate(value) != value) return "Queue threshold must be 0–9999"; numQueueLeft.Value = value; break;
             default: return "Unknown numeric setting";
         }
+        GeneralBridge.LastActionError = null;
         return null;
+    }
+
+    private GeneralBridgeState BuildBridgeState()
+    {
+        if (IsDisposed || !IsHandleCreated) return new GeneralBridgeState();
+        if (InvokeRequired) return (GeneralBridgeState)Invoke(new Func<GeneralBridgeState>(BuildBridgeState));
+        return new GeneralBridgeState
+        {
+            ClientRunning = ClientManager.IsRunning,
+            Clientless = Game.Clientless,
+            ClientVisible = _clientVisible,
+            Pending = AutoLogin.Pending
+        };
+    }
+
+    private string ApplyBridgePath(string path)
+    {
+        if (IsDisposed || !IsHandleCreated) return "General view is not ready";
+        if (InvokeRequired) return (string)Invoke(new Func<string>(() => ApplyBridgePath(path)));
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) ||
+            !string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
+            return "Choose an existing Silkroad client executable (.exe).";
+
+        GeneralManager.ChangeSilkroadPath(path);
+        txtSilkroadPath.Text = path;
+        GeneralBridge.LastActionError = null;
+        return null;
+    }
+
+    private string ApplyBridgeClientType(int clientType)
+    {
+        if (IsDisposed || !IsHandleCreated) return "General view is not ready";
+        if (InvokeRequired) return (string)Invoke(new Func<string>(() => ApplyBridgeClientType(clientType)));
+        if (clientType < 0 || clientType >= Enum.GetNames(typeof(GameClientType)).Length)
+            return "Unknown client type.";
+        if (Game.Player != null)
+            return "Client type cannot be changed while a character is in game.";
+
+        comboBoxClientType.SelectedIndex = clientType;
+        GeneralBridge.LastActionError = null;
+        return null;
+    }
+
+    private string ApplyBridgeTogglePending()
+    {
+        if (IsDisposed || !IsHandleCreated) return "General view is not ready";
+        if (InvokeRequired) return (string)Invoke(new Func<string>(ApplyBridgeTogglePending));
+        if (!AutoLogin.Pending) return "There is no pending queue window.";
+        btnShowPending_Click(btnShowPending, EventArgs.Empty);
+        return null;
+    }
+
+    private string ApplyBridgeAction(string action)
+    {
+        if (IsDisposed || !IsHandleCreated) return "General view is not ready";
+        if (InvokeRequired) return (string)Invoke(new Func<string>(() => ApplyBridgeAction(action)));
+        if (_bridgeActionPending || _clientlessActionPending) return "Another client action is still running.";
+        GeneralBridge.LastActionError = null;
+
+        switch (action)
+        {
+            case "startClient":
+                if (Game.Clientless || GeneralManager.IsConnected || ClientManager.IsRunning) return "The selected profile already has a client or connection.";
+                _bridgeActionPending = true;
+                GeneralBridge.LastActionError = null;
+                _ = StartClientFromBridgeAsync();
+                return null;
+
+            case "startClientless":
+                if (Game.Clientless || GeneralManager.IsConnected || ClientManager.IsRunning) return "The selected profile already has a client or connection.";
+                if (!GlobalConfig.Profile.Bot.EnableAutomatedLogin || comboAccounts.SelectedIndex <= 0)
+                    return "Enable automated login and select an account in Original bot first.";
+                _bridgeActionPending = true;
+                GeneralBridge.LastActionError = null;
+                _ = StartClientlessFromBridgeAsync();
+                return null;
+
+            case "killClient":
+                if (!ClientManager.IsRunning) return "The game client is not running.";
+                GeneralManager.KillClient();
+                return null;
+
+            case "disconnect":
+                if (!Game.Clientless) return "The selected profile is not in clientless mode.";
+                _bridgeActionPending = true;
+                GeneralBridge.LastActionError = null;
+                _ = DisconnectFromBridgeAsync();
+                return null;
+
+            case "goClientless":
+                if (Game.Clientless) return "The selected profile is already clientless.";
+                if (!GeneralManager.IsConnected) return "Connect the game client before switching to clientless.";
+                GeneralManager.GoClientless();
+                return null;
+
+            case "toggleClient":
+                if (!ClientManager.IsRunning) return "The game client is not running.";
+                _clientVisible = !_clientVisible;
+                ClientManager.SetVisible(_clientVisible);
+                btnClientHideShow.Text = LanguageManager.GetLang(_clientVisible ? "Hide" : "Show") + " Client";
+                return null;
+
+            default:
+                return "Unknown client action.";
+        }
+    }
+
+    private async Task StartClientFromBridgeAsync()
+    {
+        try
+        {
+            await GeneralPlugin.Instance.Manager.StartClientAsync();
+        }
+        catch (Exception ex)
+        {
+            GeneralBridge.LastActionError = ex.Message;
+            Log.Error($"Could not start client from Manager: {ex.Message}");
+        }
+        finally
+        {
+            _bridgeActionPending = false;
+        }
+    }
+
+    private async Task StartClientlessFromBridgeAsync()
+    {
+        try
+        {
+            await GeneralManager.StartClientlessAsync();
+        }
+        catch (Exception ex)
+        {
+            GeneralBridge.LastActionError = ex.Message;
+            Log.Error($"Could not start clientless from Manager: {ex.Message}");
+        }
+        finally
+        {
+            _bridgeActionPending = false;
+        }
+    }
+
+    private async Task DisconnectFromBridgeAsync()
+    {
+        try
+        {
+            await GeneralManager.DisconnectAsync();
+        }
+        catch (Exception ex)
+        {
+            GeneralBridge.LastActionError = ex.Message;
+            Log.Error($"Could not disconnect from Manager: {ex.Message}");
+        }
+        finally
+        {
+            _bridgeActionPending = false;
+        }
     }
 
     /// <summary>

@@ -3,10 +3,14 @@ on:
   push:
     paths:
       - 'OasisBot/**'
+      - 'Manager/**'
+      - 'tests/**'
       - '.github/workflows/build-windows.yml'
   pull_request:
     paths:
       - 'OasisBot/**'
+      - 'Manager/**'
+      - 'tests/**'
       - '.github/workflows/build-windows.yml'
   workflow_dispatch:
 permissions:
@@ -20,6 +24,8 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - uses: microsoft/setup-msbuild@v2
+      - name: Run Manager tests
+        run: dotnet test tests/OasisBot.Manager.Tests/OasisBot.Manager.Tests.csproj -c Release
       - name: Restore OasisBot
         working-directory: OasisBot
         run: msbuild OasisBot.sln /t:Restore /p:Configuration=Release /p:Platform=x86

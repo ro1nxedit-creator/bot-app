@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms.Integration;
 using System.Windows.Threading;
+using OasisBot.Manager.Models;
 using OasisBot.Manager.Services;
 using OasisBot.Manager.Views;
 using Forms = System.Windows.Forms;
@@ -33,6 +34,8 @@ namespace OasisBot.Manager
         private readonly Dictionary<string, AccountDashboard> dashboards = new Dictionary<string, AccountDashboard>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, GeneralPage> generalPages = new Dictionary<string, GeneralPage>(StringComparer.OrdinalIgnoreCase);
         private string currentPage = "original";
+        private readonly Dictionary<string, int> generalRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> generalRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private bool dashboardMode;
         private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
         private readonly string botDir = ProfileService.GetBotDirectory();
@@ -77,6 +80,12 @@ namespace OasisBot.Manager
                 var general = new GeneralPage(profile) { Visibility = currentPage == "general" ? Visibility.Visible : Visibility.Collapsed };
                 general.OptionRequested += (name, value) => SetGeneralOption(profile, name, value);
                 general.NumberRequested += (name, value) => SetGeneralNumber(profile, name, value);
+                general.BrowseRequested += () => BrowseGeneralPath(profile);
+                general.PathRequested += value => SetGeneralPath(profile, value);
+                general.ClientTypeRequested += value => SetGeneralClientType(profile, value);
+                general.ActionRequested += action => SetGeneralAction(profile, action);
+                general.PendingRequested += () => ToggleGeneralPending(profile);
+                general.OriginalRequested += () => SetPage("original");
                 generalPages[profile] = general;
                 botHosts[profile] = host;
                 dashboards[profile] = dashboard;
@@ -189,6 +198,7 @@ namespace OasisBot.Manager
                 {
                     AccountStatus.Text = profile + " • Bot process exited";
                     dashboards[profile].SetStatus(null, "Bot process exited");
+                    if (currentPage == "general") generalPages[profile].SetSettings(null);
                     return;
                 }
                 int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
@@ -196,6 +206,7 @@ namespace OasisBot.Manager
                 {
                     AccountStatus.Text = profile + " • Waiting for local bridge";
                     dashboards[profile].SetStatus(null, "Waiting for local bridge");
+                    if (currentPage == "general") generalPages[profile].SetSettings(null);
                     return;
                 }
                 var response = await new BridgeClient(port).GetStatusAsync();
@@ -207,6 +218,14 @@ namespace OasisBot.Manager
                 {
                     AccountStatus.Text = profile + " • Bridge unavailable or identity mismatch";
                     dashboards[profile].SetStatus(null, "Bridge unavailable or identity mismatch");
+                    if (currentPage == "general") generalPages[profile].SetSettings(null);
+                    return;
+                }
+                if (status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+                {
+                    AccountStatus.Text = profile + " • Matching bot update required";
+                    dashboards[profile].SetStatus(null, "Matching bot update required");
+                    if (currentPage == "general") generalPages[profile].SetSettings(null);
                     return;
                 }
                 if (currentPage == "general") await RefreshGeneral(profile, process, port, selected);
@@ -222,6 +241,7 @@ namespace OasisBot.Manager
                 {
                     AccountStatus.Text = profile + " • Unable to read status";
                     dashboards[profile].SetStatus(null, "Unable to read status");
+                    if (currentPage == "general") generalPages[profile].SetSettings(null);
                 }
             }
             finally { polling = false; }
@@ -247,62 +267,172 @@ namespace OasisBot.Manager
         private async Task RefreshGeneral(string profile, Process process, int port, TabItem selected)
         {
             var page = generalPages[profile];
-            var reply = await new BridgeClient(port).GetGeneralAsync();
-            if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+            if (generalRequests.Contains(profile)) return;
+            generalRevisions.TryGetValue(profile, out var revision);
+            var reply = await new BridgeClient(port).GetGeneralAsync(profile, process.Id);
+            generalRevisions.TryGetValue(profile, out var currentRevision);
+            if (closing || currentPage != "general" || generalRequests.Contains(profile) || revision != currentRevision || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
             if (reply?.ok != true || reply.general == null || reply.status?.pid != process.Id ||
                 !string.Equals(reply.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
             {
                 page.SetSettings(null);
-                page.SetResult("General bridge unavailable. Install the matching bot update.");
+                page.SetResult("General bridge unavailable. Install the matching full bot update.", true);
                 return;
             }
+            if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+            {
+                page.SetSettings(null);
+                page.SetResult("This Manager requires bridge protocol v2. Install the matching full bot update.", true);
+                return;
+            }
+            page.SetClientTypes(reply.clientTypes);
             page.SetSettings(reply.general);
         }
 
         private async void SetGeneralOption(string profile, string name, bool value)
         {
-            if (!generalPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process)) return;
-            page.SetBusy(true);
-            try
-            {
-                if (process.HasExited) { page.SetResult("Bot process exited."); page.SetSettings(null); return; }
-                int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
-                if (port == 0) { page.SetResult("Bridge unavailable."); page.SetSettings(null); return; }
-                var result = await new BridgeClient(port).SetGeneralAsync(profile, process.Id, name, value);
-                if (result?.ok != true || result.general == null || result.status?.pid != process.Id ||
-                    !string.Equals(result.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
-                {
-                    page.SetResult("Could not save: " + (result?.error ?? "bridge identity mismatch"));
-                    page.SetSettings(null);
-                    return;
-                }
-                page.SetBusy(false);
-                page.SetSettings(result.general);
-                page.SetResult("Saved for " + profile + ".");
-            }
-            catch (Exception ex) { page.SetSettings(null); page.SetResult("Could not save: " + ex.Message); }
-            finally { page.SetBusy(false); }
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteGeneralRequest(profile,
+                port => new BridgeClient(port).SetGeneralAsync(profile, pid, name, value),
+                "Saved for " + profile + ".");
         }
 
         private async void SetGeneralNumber(string profile, string name, decimal value)
         {
-            if (!generalPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process)) return;
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteGeneralRequest(profile,
+                port => new BridgeClient(port).SetGeneralNumberAsync(profile, pid, name, value),
+                "Saved for " + profile + ".");
+        }
+
+        private void BrowseGeneralPath(string profile)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Choose the Silkroad client executable",
+                Filter = "Silkroad client (*.exe)|*.exe|All files (*.*)|*.*",
+                FileName = "sro_client.exe",
+                CheckFileExists = true
+            };
+            if (dialog.ShowDialog() == true)
+                SetGeneralPath(profile, dialog.FileName);
+        }
+
+        private async void SetGeneralPath(string profile, string path)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteGeneralRequest(profile,
+                port => new BridgeClient(port).SetGeneralPathAsync(profile, pid, path),
+                "Path saved for " + profile + ". Restart the bot if it does not detect the change.");
+        }
+
+        private async void SetGeneralClientType(string profile, int clientType)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteGeneralRequest(profile,
+                port => new BridgeClient(port).SetClientTypeAsync(profile, pid, clientType),
+                "Client version saved for " + profile + ".");
+        }
+
+        private async void SetGeneralAction(string profile, string action)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            if (action == "killClient" || action == "disconnect" || action == "goClientless")
+            {
+                string warning = action switch
+                {
+                    "killClient" => "Close the game client for this profile? The bot may switch to clientless if Stay connected is enabled.",
+                    "disconnect" => "Disconnect this profile from clientless mode?",
+                    _ => "Close the game client and continue this profile in clientless mode?"
+                };
+                var answer = MessageBox.Show(warning, "Confirm client action", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (answer != MessageBoxResult.Yes) return;
+            }
+
+            await ExecuteGeneralRequest(profile,
+                port => new BridgeClient(port).GeneralActionAsync(profile, pid, action),
+                "Request sent to " + profile + ". Waiting for the client state to update…");
+        }
+
+        private async void ToggleGeneralPending(string profile)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteGeneralRequest(profile,
+                port => new BridgeClient(port).TogglePendingAsync(profile, pid),
+                "Pending window request sent to " + profile + ".");
+        }
+
+        private int GetProcessId(string profile)
+        {
+            return processes.TryGetValue(profile, out var process) && !process.HasExited ? process.Id : 0;
+        }
+
+        private async Task ExecuteGeneralRequest(string profile, Func<int, Task<BridgeResponse>> request, string successMessage)
+        {
+            if (!generalPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process))
+                return;
+
+            if (!generalRequests.Add(profile)) return;
+            generalRevisions.TryGetValue(profile, out var revision);
+            generalRevisions[profile] = revision + 1;
             page.SetBusy(true);
             try
             {
-                if (process.HasExited) { page.SetResult("Bot process exited."); page.SetSettings(null); return; }
+                if (process.HasExited)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Bot process exited.", true);
+                    return;
+                }
+
                 int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
-                if (port == 0) { page.SetResult("Bridge unavailable."); page.SetSettings(null); return; }
-                var result = await new BridgeClient(port).SetGeneralNumberAsync(profile, process.Id, name, value);
-                if (result?.ok != true || result.general == null || result.status?.pid != process.Id ||
-                    !string.Equals(result.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
-                { page.SetResult("Could not save: " + (result?.error ?? "bridge identity mismatch")); return; }
+                if (port == 0)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Bridge unavailable for " + profile + ".", true);
+                    return;
+                }
+
+                var result = await request(port);
+                if (result?.ok != true || result.general == null || result.status == null)
+                {
+                    page.SetResult("Could not complete the request: " + (result?.error ?? "no response"), true);
+                    return;
+                }
+                if (result.status.pid != process.Id ||
+                    !string.Equals(result.status.profile, profile, StringComparison.OrdinalIgnoreCase))
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Response identity mismatch. The result is unknown; check the original bot window.", true);
+                    return;
+                }
+                if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("This Manager requires bridge protocol v2. Install the matching full bot update.", true);
+                    return;
+                }
+
                 page.SetBusy(false);
+                page.SetClientTypes(result.clientTypes);
                 page.SetSettings(result.general);
-                page.SetResult("Saved for " + profile + ".");
+                page.SetResult(successMessage);
             }
-            catch (Exception ex) { page.SetResult("Could not save: " + ex.Message); }
-            finally { page.SetBusy(false); }
+            catch (Exception ex)
+            {
+                page.SetResult("Could not complete the request: " + ex.Message, true);
+            }
+            finally
+            {
+                generalRequests.Remove(profile);
+                page.SetBusy(false);
+            }
         }
 
         private async void SendBotCommand(string profile, bool start)

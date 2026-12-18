@@ -138,22 +138,22 @@ namespace RSBot.Core.Bridge
                         // Changing botbase also changes WinForms UI state; do it through the bot UI for now.
                         return new BridgeResponse { ok = false, error = "Change botbase using the bot interface" };
 
-                    case "getGeneral":
-                        return new BridgeResponse { ok = true, status = BuildStatus(), general = BuildGeneral() };
+                    case BridgeCommands.GetGeneral:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        return GeneralResponse();
 
-                    case "setGeneralNumber":
-                        if (req.expectedPid != System.Diagnostics.Process.GetCurrentProcess().Id ||
-                            !string.Equals(req.profile, ProfileManager.SelectedProfile, StringComparison.OrdinalIgnoreCase))
+                    case BridgeCommands.SetGeneralNumber:
+                        if (!IsExpectedIdentity(req))
                             return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
                         if (!req.number.HasValue || GeneralBridge.SetNumber == null)
                             return new BridgeResponse { ok = false, error = "Value or General view unavailable" };
                         var numberError = GeneralBridge.SetNumber(req.name, req.number.Value);
                         if (numberError != null) return new BridgeResponse { ok = false, error = numberError };
-                        return new BridgeResponse { ok = true, status = BuildStatus(), general = BuildGeneral() };
+                        return GeneralResponse();
 
-                    case "setGeneral":
-                        if (req.expectedPid != System.Diagnostics.Process.GetCurrentProcess().Id ||
-                            !string.Equals(req.profile, ProfileManager.SelectedProfile, StringComparison.OrdinalIgnoreCase))
+                    case BridgeCommands.SetGeneral:
+                        if (!IsExpectedIdentity(req))
                             return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
                         if (!req.value.HasValue)
                             return new BridgeResponse { ok = false, error = "Missing value" };
@@ -163,7 +163,43 @@ namespace RSBot.Core.Bridge
                         var generalError = setter(req.name, req.value.Value);
                         if (generalError != null)
                             return new BridgeResponse { ok = false, error = generalError };
-                        return new BridgeResponse { ok = true, status = BuildStatus(), general = BuildGeneral() };
+                        return GeneralResponse();
+
+                    case BridgeCommands.SetGeneralPath:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.message) || GeneralBridge.SetPath == null)
+                            return new BridgeResponse { ok = false, error = "Path or General view unavailable" };
+                        var pathError = GeneralBridge.SetPath(req.message);
+                        if (pathError != null) return new BridgeResponse { ok = false, error = pathError };
+                        return GeneralResponse();
+
+                    case BridgeCommands.SetClientType:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.number.HasValue || decimal.Truncate(req.number.Value) != req.number.Value || req.number.Value < 0 || req.number.Value > int.MaxValue || GeneralBridge.SetClientType == null)
+                            return new BridgeResponse { ok = false, error = "Client type or General view unavailable" };
+                        var clientTypeError = GeneralBridge.SetClientType((int)req.number.Value);
+                        if (clientTypeError != null) return new BridgeResponse { ok = false, error = clientTypeError };
+                        return GeneralResponse();
+
+                    case BridgeCommands.GeneralAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || GeneralBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or General view unavailable" };
+                        var actionError = GeneralBridge.RunAction(req.name);
+                        if (actionError != null) return new BridgeResponse { ok = false, error = actionError };
+                        return GeneralResponse();
+
+                    case BridgeCommands.TogglePending:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (GeneralBridge.TogglePending == null)
+                            return new BridgeResponse { ok = false, error = "General view is not ready" };
+                        var pendingError = GeneralBridge.TogglePending();
+                        if (pendingError != null) return new BridgeResponse { ok = false, error = pendingError };
+                        return GeneralResponse();
 
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
@@ -194,11 +230,34 @@ namespace RSBot.Core.Bridge
             }
         }
 
-        private GeneralSettings BuildGeneral()
+        private static bool IsExpectedIdentity(BridgeRequest req)
+        {
+            return req.expectedPid == System.Diagnostics.Process.GetCurrentProcess().Id &&
+                string.Equals(req.profile, ProfileManager.SelectedProfile, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static BridgeResponse GeneralResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                general = BuildGeneral(),
+                clientTypes = Enum.GetNames(typeof(GameClientType))
+            };
+        }
+
+        private static GeneralSettings BuildGeneral()
         {
             var bot = GlobalConfig.Profile.Bot;
-            return new GeneralSettings { startBot = bot.StartBot, useReturnScroll = bot.UseReturnScroll,
-                hideClient = bot.HideOnStartClient, autoLogin = bot.EnableAutomatedLogin,
+            var state = GeneralBridge.GetState?.Invoke() ?? new GeneralBridgeState();
+            var path = Path.Combine(GlobalConfig.Profile.SilkroadDirectory ?? string.Empty, GlobalConfig.Profile.SilkroadExecutable ?? string.Empty);
+            return new GeneralSettings
+            {
+                startBot = bot.StartBot,
+                useReturnScroll = bot.UseReturnScroll,
+                hideClient = bot.HideOnStartClient,
+                autoLogin = bot.EnableAutomatedLogin,
                 stayConnected = bot.StayConnected,
                 trayMinimized = bot.TrayWhenMinimize,
                 loginDelayEnabled = bot.EnableLoginDelay,
@@ -213,10 +272,25 @@ namespace RSBot.Core.Bridge
                 loginDelay = bot.LoginDelay,
                 waitAfterDc = bot.WaitAfterDC,
                 queueLeft = bot.QueueLeft,
+                silkroadPath = path,
+                clientType = (int)bot.ClientType,
+                clientRunning = state.ClientRunning,
+                clientless = state.Clientless,
+                clientVisible = state.ClientVisible,
+                pending = state.Pending,
+                pathValid = !string.IsNullOrWhiteSpace(path) && File.Exists(path),
+                version = FormatVersion(),
+                lastActionError = GeneralBridge.LastActionError
             };
         }
 
-        private BridgeStatus BuildStatus()
+        private static string FormatVersion()
+        {
+            var version = Game.ReferenceManager?.VersionInfo?.Version ?? 0;
+            return version > 0 ? "v" + ((1000f + version) / 1000f).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "Unknown";
+        }
+
+        private static BridgeStatus BuildStatus()
         {
             var player = Game.Player;
             return new BridgeStatus
@@ -235,7 +309,8 @@ namespace RSBot.Core.Bridge
                 gold = player?.Gold ?? 0,
                 server = Game.JoinedServer ?? "",
                 ready = Game.Ready,
-                version = "1.0.0",
+                version = FormatVersion(),
+                protocolVersion = BridgeProtocol.CurrentVersion,
                 timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
         }

@@ -16,6 +16,7 @@ namespace OasisBot.Manager.Services
     /// </summary>
     public class BridgeClient
     {
+        public const int RequiredProtocolVersion = 2;
         private readonly int _port;
         private readonly string _host = "127.0.0.1";
 
@@ -62,8 +63,12 @@ namespace OasisBot.Manager.Services
         }
 
         public Task<BridgeResponse> SetGeneralNumberAsync(string profile, int pid, string name, decimal number) => SendAsync("setGeneralNumber", name: name, profile: profile, expectedPid: pid, number: number);
-        public Task<BridgeResponse> GetGeneralAsync() => SendAsync("getGeneral");
+        public Task<BridgeResponse> GetGeneralAsync(string profile, int pid) => SendAsync("getGeneral", profile: profile, expectedPid: pid);
         public Task<BridgeResponse> SetGeneralAsync(string profile, int pid, string name, bool value) => SendAsync("setGeneral", name: name, profile: profile, expectedPid: pid, value: value);
+        public Task<BridgeResponse> SetGeneralPathAsync(string profile, int pid, string path) => SendAsync("setGeneralPath", message: path, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SetClientTypeAsync(string profile, int pid, int clientType) => SendAsync("setClientType", profile: profile, expectedPid: pid, number: clientType);
+        public Task<BridgeResponse> GeneralActionAsync(string profile, int pid, string action) => SendAsync("generalAction", name: action, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> TogglePendingAsync(string profile, int pid) => SendAsync("togglePending", profile: profile, expectedPid: pid);
         public Task<BridgeResponse> PingAsync() => SendAsync("ping");
         public Task<BridgeResponse> GetStatusAsync() => SendAsync("getStatus");
         public Task<BridgeResponse> StartBotAsync() => SendAsync("startBot");

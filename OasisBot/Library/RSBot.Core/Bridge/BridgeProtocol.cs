@@ -4,6 +4,11 @@
 
 namespace RSBot.Core.Bridge
 {
+    public static class BridgeProtocol
+    {
+        public const int CurrentVersion = 2;
+    }
+
     /// <summary>
     /// أوامر الـ Manager للبوت
     /// </summary>
@@ -18,6 +23,13 @@ namespace RSBot.Core.Bridge
         public const string GetLogs = "getLogs";
         public const string SendChat = "sendChat";
         public const string GetCharacter = "getCharacter";
+        public const string GetGeneral = "getGeneral";
+        public const string SetGeneral = "setGeneral";
+        public const string SetGeneralNumber = "setGeneralNumber";
+        public const string SetGeneralPath = "setGeneralPath";
+        public const string SetClientType = "setClientType";
+        public const string GeneralAction = "generalAction";
+        public const string TogglePending = "togglePending";
         public const string Shutdown = "shutdown";
     }
 
@@ -57,6 +69,7 @@ namespace RSBot.Core.Bridge
         public string server { get; set; }
         public bool ready { get; set; }
         public string version { get; set; }
+        public int protocolVersion { get; set; }
         public long timestamp { get; set; }
     }
 
@@ -83,6 +96,23 @@ namespace RSBot.Core.Bridge
         public decimal loginDelay { get; set; }
         public decimal waitAfterDc { get; set; }
         public decimal queueLeft { get; set; }
+        public string silkroadPath { get; set; }
+        public int clientType { get; set; }
+        public bool clientRunning { get; set; }
+        public bool clientless { get; set; }
+        public bool clientVisible { get; set; }
+        public bool pending { get; set; }
+        public bool pathValid { get; set; }
+        public string version { get; set; }
+        public string lastActionError { get; set; }
+    }
+
+    public class GeneralBridgeState
+    {
+        public bool ClientRunning { get; set; }
+        public bool Clientless { get; set; }
+        public bool ClientVisible { get; set; }
+        public bool Pending { get; set; }
     }
 
     public class BridgeResponse
@@ -93,5 +123,6 @@ namespace RSBot.Core.Bridge
         public BridgeStatus status { get; set; }
         public string[] botbases { get; set; }
         public string[] logs { get; set; }
+        public string[] clientTypes { get; set; }
     }
 }
