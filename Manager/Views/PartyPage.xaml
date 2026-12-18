@@ -3,77 +3,77 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
   <UserControl.Resources>
-    <Style TargetType="TextBox" BasedOn="{StaticResource ModernInput}">
-      <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="CaretBrush" Value="{DynamicResource AccentCyanBrush}"/><Setter Property="SelectionBrush" Value="{DynamicResource AccentCyanBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/><Setter Property="BorderThickness" Value="1"/>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0C1422"/><Setter Property="Foreground" Value="#EAF0FB"/>
+      <Setter Property="CaretBrush" Value="#7DD3FC"/><Setter Property="SelectionBrush" Value="#2DD4BF"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="10,8"/><Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
-    <Style TargetType="ComboBox" BasedOn="{StaticResource ModernCombo}">
-      <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/><Setter Property="Padding" Value="8,6"/>
+    <Style TargetType="ComboBox">
+      <Setter Property="Background" Value="#0C1422"/><Setter Property="Foreground" Value="#EAF0FB"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/><Setter Property="Padding" Value="8,6"/>
     </Style>
-    <Style TargetType="CheckBox" BasedOn="{StaticResource ModernCheckBox}"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/><Setter Property="Margin" Value="0,7"/></Style>
-    <Style TargetType="DataGrid" BasedOn="{StaticResource ModernDataGrid}">
-      <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/><Setter Property="BorderThickness" Value="1"/>
+    <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#DCE6F5"/><Setter Property="Margin" Value="0,7"/></Style>
+    <Style TargetType="DataGrid">
+      <Setter Property="Background" Value="#0C1422"/><Setter Property="Foreground" Value="#DCE6F5"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="GridLinesVisibility" Value="Horizontal"/><Setter Property="HeadersVisibility" Value="Column"/>
-      <Setter Property="RowBackground" Value="{DynamicResource SurfaceAltBrush}"/><Setter Property="AlternatingRowBackground" Value="{DynamicResource SurfaceAltBrush}"/>
+      <Setter Property="RowBackground" Value="#111B2B"/><Setter Property="AlternatingRowBackground" Value="#152134"/>
       <Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="IsReadOnly" Value="True"/>
       <Setter Property="CanUserAddRows" Value="False"/><Setter Property="CanUserDeleteRows" Value="False"/>
     </Style>
-    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModernDataGridHeader}"><Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/><Setter Property="Padding" Value="8,7"/></Style>
+    <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#1B2A40"/><Setter Property="Foreground" Value="#AFC4E4"/><Setter Property="Padding" Value="8,7"/></Style>
   </UserControl.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="18,18,18,90" MaxWidth="1180" HorizontalAlignment="Stretch">
       <Grid Margin="0,0,0,14">
         <StackPanel>
-          <TextBlock Text="CHARACTER SETTINGS" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
-          <TextBlock Text="Party" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,3"/>
-          <TextBlock x:Name="ProfileLabel" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          <TextBlock Text="CHARACTER SETTINGS" Foreground="#7F93B2" FontSize="11" FontWeight="SemiBold"/>
+          <TextBlock Text="Party" FontSize="30" FontWeight="SemiBold" Foreground="#F4F7FC" Margin="0,4,0,3"/>
+          <TextBlock x:Name="ProfileLabel" Foreground="#9AABC5" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-          <Border x:Name="StateBadge" Background="{DynamicResource DangerSurfaceBrush}" CornerRadius="18" Padding="10,5" Margin="0,0,8,0">
+          <Border x:Name="StateBadge" Background="#2A1822" CornerRadius="14" Padding="10,5" Margin="0,0,8,0">
             <StackPanel Orientation="Horizontal">
-              <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="{DynamicResource DangerBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-              <TextBlock x:Name="StateText" Text="CONNECTING" Foreground="{DynamicResource DangerBrush}" FontSize="10" FontWeight="SemiBold"/>
+              <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="#F87171" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock x:Name="StateText" Text="CONNECTING" Foreground="#FCA5A5" FontSize="10" FontWeight="SemiBold"/>
             </StackPanel>
           </Border>
           <Button Content="Original bot" Padding="14,8" Click="Original_Click" ToolTip="Open the full original interface for this profile"/>
         </StackPanel>
       </Grid>
 
-      <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="18" Margin="0,0,0,14">
+      <Border Background="#131E2E" CornerRadius="14" Padding="18" Margin="0,0,0,14">
         <Grid>
           <StackPanel>
             <TextBlock Text="Party session" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock x:Name="SessionText" Text="Waiting for Party state…" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,0"/>
-            <TextBlock x:Name="PartyText" Text="No active party" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,7,0,0"/>
-            <TextBlock x:Name="MatchingText" Text="Matching entry: none" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,0"/>
+            <TextBlock x:Name="SessionText" Text="Waiting for Party state…" Foreground="#93A5C1" FontSize="12" Margin="0,4,0,0"/>
+            <TextBlock x:Name="PartyText" Text="No active party" Foreground="#AFC0D7" FontSize="12" Margin="0,7,0,0"/>
+            <TextBlock x:Name="MatchingText" Text="Matching entry: none" Foreground="#93A5C1" FontSize="12" Margin="0,4,0,0"/>
           </StackPanel>
           <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
             <Button x:Name="RefreshButton" Content="Refresh" Padding="14,9" Margin="0,0,8,8" Click="Action_Click" Tag="refresh" IsEnabled="False"/>
-            <Button x:Name="LeaveButton" Content="Leave party" Padding="14,9" Margin="0,0,8,8" Click="Action_Click" Tag="leave" IsEnabled="False" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" Foreground="{DynamicResource DangerBrush}"/>
+            <Button x:Name="LeaveButton" Content="Leave party" Padding="14,9" Margin="0,0,8,8" Click="Action_Click" Tag="leave" IsEnabled="False" Background="#2A1822" BorderBrush="#63313E" Foreground="#FF9AA5"/>
           </WrapPanel>
         </Grid>
       </Border>
 
-      <Border x:Name="ProfileNotice" Background="{DynamicResource WarningSurfaceBrush}" CornerRadius="14" Padding="12" Margin="0,0,0,14" Visibility="Collapsed">
-        <TextBlock x:Name="ProfileNoticeText" Foreground="{DynamicResource WarningBrush}" FontSize="12" TextWrapping="Wrap"/>
+      <Border x:Name="ProfileNotice" Background="#2A2418" CornerRadius="10" Padding="12" Margin="0,0,0,14" Visibility="Collapsed">
+        <TextBlock x:Name="ProfileNoticeText" Foreground="#FCD34D" FontSize="12" TextWrapping="Wrap"/>
       </Border>
 
       <ContentControl x:Name="ContentPanel" IsEnabled="False" Opacity="0.55">
-        <TabControl Background="Transparent" BorderBrush="{DynamicResource BorderBrushColor}">
+        <TabControl Background="Transparent" BorderBrush="#2A3950">
           <TabItem Header="Current party">
-            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="16" Margin="0,10,0,0">
+            <Border Background="#131E2E" CornerRadius="12" Padding="16" Margin="0,10,0,0">
               <StackPanel>
                 <Grid>
                   <StackPanel>
                     <TextBlock Text="Members" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock Text="Live roster from this character's original Party plugin." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,10"/>
+                    <TextBlock Text="Live roster from this character's original Party plugin." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,10"/>
                   </StackPanel>
-                  <Button x:Name="BanishButton" Content="Banish selected" Click="Action_Click" Tag="banish" HorizontalAlignment="Right" IsEnabled="False" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" Foreground="{DynamicResource DangerBrush}"/>
+                  <Button x:Name="BanishButton" Content="Banish selected" Click="Action_Click" Tag="banish" HorizontalAlignment="Right" IsEnabled="False" Background="#2A1822" BorderBrush="#63313E" Foreground="#FF9AA5"/>
                 </Grid>
                 <DataGrid x:Name="MembersGrid" Height="260" SelectionChanged="MembersGrid_SelectionChanged" SelectionMode="Single">
                   <DataGrid.Columns>
@@ -86,17 +86,17 @@
                     <DataGridCheckBoxColumn Header="Spawned" Binding="{Binding Spawned}" Width="75"/>
                   </DataGrid.Columns>
                 </DataGrid>
-                <TextBlock Text="Only the leader can banish. Leaving sends the original party-leave packet." Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="Only the leader can banish. Leaving sends the original party-leave packet." Foreground="#8093AF" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
           </TabItem>
 
           <TabItem Header="Auto party">
             <WrapPanel Margin="0,10,0,0">
-              <Border Width="530" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,14,14">
+              <Border Width="530" Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,14,14">
                 <StackPanel>
                   <TextBlock Text="Invitations &amp; sharing" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock Text="Uses the original AutoParty filters and party settings." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
+                  <TextBlock Text="Uses the original AutoParty filters and party settings." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
                   <CheckBox x:Name="AllowInvitations" Tag="allowInvitations" Content="Allow invitations" Click="Option_Click"/>
                   <CheckBox x:Name="AcceptAll" Tag="acceptAll" Content="Accept all invitations *" Click="Option_Click"/>
                   <CheckBox x:Name="AcceptFromListOnly" Tag="acceptFromListOnly" Content="Accept invitations from player list" Click="Option_Click"/>
@@ -107,18 +107,18 @@
                   <CheckBox x:Name="InviteFromListOnly" Tag="inviteFromListOnly" Content="Auto invite players from list" Click="Option_Click"/>
                   <CheckBox x:Name="ExpAutoShare" Tag="expAutoShare" Content="EXP auto share" Click="Option_Click"/>
                   <CheckBox x:Name="ItemAutoShare" Tag="itemAutoShare" Content="Item auto share" Click="Option_Click"/>
-                  <TextBlock Text="* Accept-all still respects the training-place filter and invitation settings." Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                  <TextBlock Text="* Accept-all still respects the training-place filter and invitation settings." Foreground="#8093AF" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
               </Border>
 
-              <Border Width="530" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,14,14">
+              <Border Width="530" Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,14,14">
                 <StackPanel>
                   <TextBlock Text="Follow, leave &amp; commands" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock Text="Original leader checks and chat-command permissions." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
+                  <TextBlock Text="Original leader checks and chat-command permissions." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
                   <CheckBox x:Name="AlwaysFollowPartyMaster" Tag="alwaysFollowPartyMaster" Content="Always follow the party master" Click="Option_Click"/>
                   <CheckBox x:Name="LeaveIfMasterNotPresent" Tag="leaveIfMasterNotPresent" Content="Leave if the master is not" Click="Option_Click"/>
                   <DockPanel Margin="0,0,0,8">
-                    <TextBlock Text="Master name" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="Master name" Foreground="#AAB8CE" FontSize="12" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                       <TextBox x:Name="MasterCharacterName" Width="190" Margin="0,0,6,0"/>
                       <Button Content="Save" Tag="masterCharacterName" Click="Text_Click"/>
@@ -127,25 +127,25 @@
                   <Separator Margin="0,6"/>
                   <CheckBox x:Name="ListenCommandsFromMaster" Tag="listenCommandsFromMaster" Content="Listen to party master commands" Click="Option_Click"/>
                   <CheckBox x:Name="ListenCommandsOnlyFromList" Tag="listenCommandsOnlyFromList" Content="Listen to commands from player list" Click="Option_Click"/>
-                  <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="10" Margin="0,8,0,0">
-                    <TextBlock Text="Chat commands: traceme • sitdown" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+                  <Border Background="#101A2A" CornerRadius="8" Padding="10" Margin="0,8,0,0">
+                    <TextBlock Text="Chat commands: traceme • sitdown" Foreground="#AFC0D7" FontSize="11" TextWrapping="Wrap"/>
                   </Border>
                 </StackPanel>
               </Border>
 
-              <Border Width="530" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,14,14">
+              <Border Width="530" Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,14,14">
                 <StackPanel>
                   <TextBlock Text="Auto-party player list" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock Text="One character name per line. Used by accept-from-list and invite-from-list." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
+                  <TextBlock Text="One character name per line. Used by accept-from-list and invite-from-list." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
                   <TextBox x:Name="AutoPartyList" Height="150" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
                   <Button Content="Save player list" Tag="autoPartyList" Click="List_Click" HorizontalAlignment="Right" Margin="0,8,0,0"/>
                 </StackPanel>
               </Border>
 
-              <Border Width="530" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,14,14">
+              <Border Width="530" Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,14,14">
                 <StackPanel>
                   <TextBlock Text="Command-allowed players" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock Text="One character name per line. Only these players can issue traceme and sitdown." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
+                  <TextBlock Text="One character name per line. Only these players can issue traceme and sitdown." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
                   <TextBox x:Name="CommandAllowedPlayers" Height="150" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
                   <Button Content="Save command list" Tag="commandAllowedPlayers" Click="List_Click" HorizontalAlignment="Right" Margin="0,8,0,0"/>
                 </StackPanel>
@@ -155,32 +155,32 @@
 
           <TabItem Header="Party matching">
             <StackPanel Margin="0,10,0,0">
-              <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,0,14">
+              <Border Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,0,14">
                 <WrapPanel>
                   <StackPanel Width="280" Margin="0,0,14,12">
-                    <TextBlock Text="Purpose" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBlock Text="Purpose" Foreground="#AAB8CE" FontSize="12" Margin="0,0,0,5"/>
                     <ComboBox x:Name="MatchingPurpose" SelectionChanged="Purpose_SelectionChanged">
                       <ComboBoxItem Content="Hunting"/><ComboBoxItem Content="Quest"/><ComboBoxItem Content="Trade"/><ComboBoxItem Content="Thief"/>
                     </ComboBox>
                   </StackPanel>
                   <StackPanel Width="150" Margin="0,0,14,12">
-                    <TextBlock Text="Level from" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBlock Text="Level from" Foreground="#AAB8CE" FontSize="12" Margin="0,0,0,5"/>
                     <DockPanel><TextBox x:Name="LevelFrom" Width="80" TextAlignment="Right"/><Button Content="Save" Tag="levelFrom" Click="Number_Click" HorizontalAlignment="Right"/></DockPanel>
                   </StackPanel>
                   <StackPanel Width="150" Margin="0,0,14,12">
-                    <TextBlock Text="Level to" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBlock Text="Level to" Foreground="#AAB8CE" FontSize="12" Margin="0,0,0,5"/>
                     <DockPanel><TextBox x:Name="LevelTo" Width="80" TextAlignment="Right"/><Button Content="Save" Tag="levelTo" Click="Number_Click" HorizontalAlignment="Right"/></DockPanel>
                   </StackPanel>
                   <StackPanel Margin="0,0,0,12">
-                    <TextBlock Text="Entry actions" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBlock Text="Entry actions" Foreground="#AAB8CE" FontSize="12" Margin="0,0,0,5"/>
                     <WrapPanel>
                       <Button x:Name="CreateMatchingButton" Content="Create entry" Tag="createMatching" Click="Action_Click" Margin="0,0,7,0"/>
                       <Button x:Name="ChangeMatchingButton" Content="Change entry" Tag="changeMatching" Click="Action_Click" Margin="0,0,7,0"/>
-                      <Button x:Name="DeleteMatchingButton" Content="Delete entry" Tag="deleteMatching" Click="Action_Click" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" Foreground="{DynamicResource DangerBrush}"/>
+                      <Button x:Name="DeleteMatchingButton" Content="Delete entry" Tag="deleteMatching" Click="Action_Click" Background="#2A1822" BorderBrush="#63313E" Foreground="#FF9AA5"/>
                     </WrapPanel>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Title" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="Title" Foreground="#AAB8CE" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <TextBox x:Name="MatchingTitle" Width="390" Margin="0,0,6,0"/>
                     <Button Content="Save title" Tag="matchingTitle" Click="Text_Click"/>
                   </StackPanel>
@@ -189,12 +189,12 @@
                 </WrapPanel>
               </Border>
 
-              <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,0,14">
+              <Border Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,0,14">
                 <StackPanel>
                 <Grid Margin="0,0,0,10">
                   <StackPanel>
                     <TextBlock Text="Available parties" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock Text="Refresh loads the server list. Joining sends the original matching invitation." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0"/>
+                    <TextBlock Text="Refresh loads the server list. Joining sends the original matching invitation." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,0"/>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="RefreshMatchingButton" Content="Refresh list" Tag="refreshMatching" Click="Action_Click" Margin="0,0,8,0"/>
@@ -215,10 +215,10 @@
                 </StackPanel>
               </Border>
 
-              <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,0,14">
+              <Border Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,0,14">
                 <StackPanel>
                   <TextBlock Text="Automatic join" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock Text="The bot checks the matching list every minute while not in a party." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,10"/>
+                  <TextBlock Text="The bot checks the matching list every minute while not in a party." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,10"/>
                   <CheckBox x:Name="AutoJoinByName" Tag="autoJoinByName" Content="Auto join by leader name" Click="Option_Click"/>
                   <DockPanel Margin="0,0,0,8">
                     <TextBox x:Name="AutoJoinTargetName" Margin="0,0,8,0"/>
@@ -236,13 +236,13 @@
 
           <TabItem Header="Party buffing">
             <WrapPanel Margin="0,10,0,0">
-              <Border Width="430" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,14,14">
+              <Border Width="430" Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,14,14">
                 <StackPanel>
                   <TextBlock Text="Buffing groups" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock Text="One group per line. Default is required. Removing a group also removes its members." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
+                  <TextBlock Text="One group per line. Default is required. Removing a group also removes its members." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"/>
                   <TextBox x:Name="BuffGroups" Height="130" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
                   <Button Content="Save groups" Tag="buffGroups" Click="List_Click" HorizontalAlignment="Right" Margin="0,8,0,10"/>
-                  <TextBlock Text="Selected group" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5"/>
+                  <TextBlock Text="Selected group" Foreground="#AAB8CE" FontSize="12" Margin="0,0,0,5"/>
                   <ComboBox x:Name="SelectedBuffGroup" SelectionChanged="SelectedBuffGroup_SelectionChanged"/>
                   <CheckBox x:Name="HideLowerSkills" Tag="hideLowerSkills" Content="Hide lower-level skills" Click="Option_Click" Margin="0,10,0,0"/>
                   <Separator Margin="0,10"/>
@@ -251,7 +251,7 @@
                     <TextBox x:Name="NewBuffMemberName" Margin="0,0,8,0"/>
                     <Button Content="Add member" Click="AddBuffMember_Click" HorizontalAlignment="Right"/>
                   </DockPanel>
-                  <TextBlock Text="Existing members in the selected group" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,14,0,6"/>
+                  <TextBlock Text="Existing members in the selected group" Foreground="#AAB8CE" FontSize="12" Margin="0,14,0,6"/>
                   <DataGrid x:Name="BuffMembersGrid" Height="160" SelectionChanged="BuffMembersGrid_SelectionChanged">
                     <DataGrid.Columns>
                       <DataGridTextColumn Header="Character" Binding="{Binding Name}" Width="*"/>
@@ -260,23 +260,23 @@
                   </DataGrid>
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
                     <Button x:Name="SaveBuffMemberButton" Content="Save member buffs" Click="SaveBuffMember_Click" Margin="0,0,8,0" IsEnabled="False"/>
-                    <Button x:Name="RemoveBuffMemberButton" Content="Remove member" Click="RemoveBuffMember_Click" IsEnabled="False" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" Foreground="{DynamicResource DangerBrush}"/>
+                    <Button x:Name="RemoveBuffMemberButton" Content="Remove member" Click="RemoveBuffMember_Click" IsEnabled="False" Background="#2A1822" BorderBrush="#63313E" Foreground="#FF9AA5"/>
                   </StackPanel>
                 </StackPanel>
               </Border>
 
-              <Border Width="610" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="18" Margin="0,0,14,14">
+              <Border Width="610" Background="#131E2E" CornerRadius="12" Padding="18" Margin="0,0,14,14">
                 <StackPanel>
                   <TextBlock Text="Available party buffs" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock x:Name="BuffSkillsStatus" Text="Select a member to edit their buffs." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,10" TextWrapping="Wrap"/>
-                  <ListBox x:Name="BuffSkillsList" Height="520" Background="{DynamicResource CanvasBrush}" BorderBrush="{DynamicResource BorderBrushColor}" Foreground="{DynamicResource TextPrimaryBrush}">
+                  <TextBlock x:Name="BuffSkillsStatus" Text="Select a member to edit their buffs." Foreground="#93A5C1" FontSize="12" Margin="0,3,0,10" TextWrapping="Wrap"/>
+                  <ListBox x:Name="BuffSkillsList" Height="520" Background="#0C1422" BorderBrush="#2A3950" Foreground="#DCE6F5">
                     <ListBox.ItemTemplate>
                       <DataTemplate>
                         <CheckBox Content="{Binding Name}" Tag="{Binding Id}" IsChecked="{Binding Selected, Mode=TwoWay}" Checked="BuffSkill_Checked" Unchecked="BuffSkill_Checked"/>
                       </DataTemplate>
                     </ListBox.ItemTemplate>
                   </ListBox>
-                  <TextBlock Text="Remaining uses are calculated for the selected group. The bot casts these buffs on nearby configured players." Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                  <TextBlock Text="Remaining uses are calculated for the selected group. The bot casts these buffs on nearby configured players." Foreground="#8093AF" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
               </Border>
             </WrapPanel>
@@ -284,14 +284,14 @@
         </TabControl>
       </ContentControl>
 
-      <Border x:Name="DisconnectedPanel" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="16" Margin="0,12,0,14" Visibility="Collapsed">
+      <Border x:Name="DisconnectedPanel" Background="#141E2C" CornerRadius="12" Padding="16" Margin="0,12,0,14" Visibility="Collapsed">
         <StackPanel>
-          <TextBlock Text="Party bridge unavailable" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
-          <TextBlock x:Name="DisconnectedText" Text="Install the matching full bot update, then reopen this profile." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+          <TextBlock Text="Party bridge unavailable" FontWeight="SemiBold" Foreground="#FCA5A5"/>
+          <TextBlock x:Name="DisconnectedText" Text="Install the matching full bot update, then reopen this profile." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
         </StackPanel>
       </Border>
-      <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" Padding="12,10">
-        <TextBlock x:Name="Result" Text="Waiting for the Party bridge…" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+      <Border Background="#101A2A" CornerRadius="10" Padding="12,10">
+        <TextBlock x:Name="Result" Text="Waiting for the Party bridge…" Foreground="#AFC0D7" FontSize="12" TextWrapping="Wrap"/>
       </Border>
     </StackPanel>
   </ScrollViewer>

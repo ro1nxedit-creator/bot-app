@@ -3,30 +3,30 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
   <UserControl.Resources>
-    <Style TargetType="TextBox" BasedOn="{StaticResource ModernInput}">
-      <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="CaretBrush" Value="{DynamicResource AccentCyanBrush}"/>
-      <Setter Property="SelectionBrush" Value="{DynamicResource AccentCyanBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0C1422"/>
+      <Setter Property="Foreground" Value="#EAF0FB"/>
+      <Setter Property="CaretBrush" Value="#7DD3FC"/>
+      <Setter Property="SelectionBrush" Value="#2DD4BF"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="10,8"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
-    <Style TargetType="ComboBox" BasedOn="{StaticResource ModernCombo}">
-      <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
+    <Style TargetType="ComboBox">
+      <Setter Property="Background" Value="#0C1422"/>
+      <Setter Property="Foreground" Value="#EAF0FB"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/>
       <Setter Property="Padding" Value="8,6"/>
     </Style>
-    <Style TargetType="CheckBox" BasedOn="{StaticResource ModernCheckBox}">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#DCE6F5"/>
       <Setter Property="Margin" Value="0,7,0,7"/>
     </Style>
-    <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
-      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    <Style TargetType="ListBox">
+      <Setter Property="Background" Value="#101A2A"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/>
+      <Setter Property="Foreground" Value="#DCE6F5"/>
     </Style>
     <DataTemplate x:Key="SkillTemplate">
       <Grid Margin="0,4" MinHeight="38">
@@ -36,15 +36,15 @@
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <Grid Width="32" Height="32" Margin="0,0,8,0">
-          <Border CornerRadius="6" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="1"/>
+          <Border CornerRadius="6" Background="#17324A" BorderBrush="#2A4A68" BorderThickness="1"/>
           <Image Source="{Binding Icon}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" UseLayoutRounding="True" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock Text="?" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IconMissingVisibility}"/>
+          <TextBlock Text="?" Foreground="#D7F3FF" FontWeight="SemiBold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IconMissingVisibility}"/>
         </Grid>
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-          <TextBlock Text="{Binding Meta}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"/>
+          <TextBlock Text="{Binding Meta}" Foreground="#93A5C1" FontSize="11"/>
         </StackPanel>
-        <TextBlock Grid.Column="2" Text="{Binding LevelText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        <TextBlock Grid.Column="2" Text="{Binding LevelText}" Foreground="#AFC0D7" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"/>
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
@@ -53,48 +53,48 @@
     <StackPanel Margin="18,18,18,90" MaxWidth="1120" HorizontalAlignment="Stretch">
       <Grid Margin="0,0,0,14">
         <StackPanel>
-          <TextBlock Text="CHARACTER SETTINGS" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
-          <TextBlock Text="Skills" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,3"/>
-          <TextBlock x:Name="ProfileLabel" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          <TextBlock Text="CHARACTER SETTINGS" Foreground="#7F93B2" FontSize="11" FontWeight="SemiBold"/>
+          <TextBlock Text="Skills" FontSize="30" FontWeight="SemiBold" Foreground="#F4F7FC" Margin="0,4,0,3"/>
+          <TextBlock x:Name="ProfileLabel" Foreground="#9AABC5" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-          <Border x:Name="StateBadge" Background="{DynamicResource DangerSurfaceBrush}" CornerRadius="18" Padding="10,5" Margin="0,0,8,0">
+          <Border x:Name="StateBadge" Background="#2A1822" CornerRadius="14" Padding="10,5" Margin="0,0,8,0">
             <StackPanel Orientation="Horizontal">
-              <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="{DynamicResource DangerBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-              <TextBlock x:Name="StateText" Text="CONNECTING" Foreground="{DynamicResource DangerBrush}" FontSize="10" FontWeight="SemiBold"/>
+              <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="#F87171" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock x:Name="StateText" Text="CONNECTING" Foreground="#FCA5A5" FontSize="10" FontWeight="SemiBold"/>
             </StackPanel>
           </Border>
           <Button Content="Original bot" Padding="14,8" Click="Original_Click" ToolTip="Open the full original interface for this profile"/>
         </StackPanel>
       </Grid>
 
-      <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="18" Margin="0,0,0,14">
+      <Border Background="#131E2E" CornerRadius="14" Padding="18" Margin="0,0,0,14">
         <Grid>
           <StackPanel>
             <TextBlock Text="Skill session" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock x:Name="SessionText" Text="Waiting for Skills state…" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,0"/>
+            <TextBlock x:Name="SessionText" Text="Waiting for Skills state…" Foreground="#93A5C1" FontSize="12" Margin="0,4,0,0"/>
           </StackPanel>
           <Button x:Name="RefreshButton" Content="Refresh skills" Padding="14,9" HorizontalAlignment="Right" Click="Action_Click" Tag="refresh" IsEnabled="False"/>
         </Grid>
       </Border>
 
-      <Border x:Name="ProfileNotice" Background="{DynamicResource WarningSurfaceBrush}" CornerRadius="14" Padding="12" Margin="0,0,0,14" Visibility="Collapsed">
-        <TextBlock x:Name="ProfileNoticeText" Foreground="{DynamicResource WarningBrush}" FontSize="12" TextWrapping="Wrap"/>
+      <Border x:Name="ProfileNotice" Background="#2A2418" CornerRadius="10" Padding="12" Margin="0,0,0,14" Visibility="Collapsed">
+        <TextBlock x:Name="ProfileNoticeText" Foreground="#FCD34D" FontSize="12" TextWrapping="Wrap"/>
       </Border>
 
       <ContentControl x:Name="ContentPanel" IsEnabled="False" Opacity="0.55">
         <WrapPanel>
           <!-- Player skills -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Player skills" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Icons are loaded from the bot process and cached in the Manager." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
+              <TextBlock Text="Icons are loaded from the bot process and cached in the Manager." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
               <WrapPanel Margin="0,0,0,8">
                 <CheckBox x:Name="ShowAttacks" Tag="showAttacks" Content="Attacks" Click="Option_Click"/>
                 <CheckBox x:Name="ShowBuffs" Tag="showBuffs" Content="Buffs" Click="Option_Click" Margin="14,7,0,7"/>
                 <CheckBox x:Name="HideLowerLevelSkills" Tag="hideLowerLevelSkills" Content="Hide lower level" Click="Option_Click" Margin="14,7,0,7"/>
               </WrapPanel>
-              <TextBlock x:Name="IconStatus" Text="Loading skill icons…" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,8"/>
+              <TextBlock x:Name="IconStatus" Text="Loading skill icons…" Foreground="#93A5C1" FontSize="11" Margin="0,0,0,8"/>
               <ListBox x:Name="KnownSkills" MaxHeight="300" MinHeight="180" ItemTemplate="{StaticResource SkillTemplate}" SelectionChanged="KnownSkills_SelectionChanged"/>
               <WrapPanel Margin="0,10,0,0">
                 <Button x:Name="AddAttackButton" Content="Add to attacks" Padding="12,8" Margin="0,0,8,8" Click="AddAttack_Click" IsEnabled="False"/>
@@ -110,16 +110,16 @@
           </Border>
 
           <!-- Attack skills -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Attack skills" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="One ordered list for each original monster rarity." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
+              <TextBlock Text="One ordered list for each original monster rarity." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
               <ComboBox x:Name="AttackRarity" DisplayMemberPath="Label" SelectedValuePath="RarityIndex" SelectionChanged="AttackRarity_SelectionChanged"/>
               <ListBox x:Name="AttackSkills" MaxHeight="220" MinHeight="120" Margin="0,10,0,0" ItemTemplate="{StaticResource SkillTemplate}" SelectionChanged="AttackSkills_SelectionChanged"/>
               <WrapPanel Margin="0,10,0,0">
                 <Button x:Name="AttackUpButton" Content="Move up" Padding="12,8" Margin="0,0,8,8" Click="AttackMove_Click" Tag="-1" IsEnabled="False"/>
                 <Button x:Name="AttackDownButton" Content="Move down" Padding="12,8" Margin="0,0,8,8" Click="AttackMove_Click" Tag="1" IsEnabled="False"/>
-                <Button x:Name="AttackRemoveButton" Content="Remove" Padding="12,8" Margin="0,0,8,8" Click="AttackRemove_Click" IsEnabled="False" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" Foreground="{DynamicResource DangerBrush}"/>
+                <Button x:Name="AttackRemoveButton" Content="Remove" Padding="12,8" Margin="0,0,8,8" Click="AttackRemove_Click" IsEnabled="False" Background="#2A1822" BorderBrush="#63313E" Foreground="#FF9AA5"/>
               </WrapPanel>
               <CheckBox x:Name="UseSkillsInOrder" Tag="useSkillsInOrder" Content="Use skills in order" Click="Option_Click"/>
               <CheckBox x:Name="DoNotAttack" Tag="doNotAttack" Content="No attack" Click="Option_Click"/>
@@ -129,17 +129,17 @@
           </Border>
 
           <!-- Buff skills -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Buff skills" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Ordered self-buffs and the weapon imbue used by the bot." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
+              <TextBlock Text="Ordered self-buffs and the weapon imbue used by the bot." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
               <ListBox x:Name="BuffSkills" MaxHeight="220" MinHeight="120" ItemTemplate="{StaticResource SkillTemplate}" SelectionChanged="BuffSkills_SelectionChanged"/>
               <WrapPanel Margin="0,10,0,12">
                 <Button x:Name="BuffUpButton" Content="Move up" Padding="12,8" Margin="0,0,8,8" Click="BuffMove_Click" Tag="-1" IsEnabled="False"/>
                 <Button x:Name="BuffDownButton" Content="Move down" Padding="12,8" Margin="0,0,8,8" Click="BuffMove_Click" Tag="1" IsEnabled="False"/>
-                <Button x:Name="BuffRemoveButton" Content="Remove" Padding="12,8" Margin="0,0,8,8" Click="BuffRemove_Click" IsEnabled="False" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" Foreground="{DynamicResource DangerBrush}"/>
+                <Button x:Name="BuffRemoveButton" Content="Remove" Padding="12,8" Margin="0,0,8,8" Click="BuffRemove_Click" IsEnabled="False" Background="#2A1822" BorderBrush="#63313E" Foreground="#FF9AA5"/>
               </WrapPanel>
-              <TextBlock Text="Imbue skill" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <TextBlock Text="Imbue skill" Foreground="#AAB8CE" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
               <ComboBox x:Name="ImbueSkill" DisplayMemberPath="DisplayText" SelectedValuePath="Id" SelectionChanged="Skill_SelectionChanged" Tag="imbue"/>
               <CheckBox x:Name="CastBuffsBetweenAttacks" Tag="castBuffsBetweenAttacks" Content="Cast buffs between attack skills" Click="Option_Click" Margin="0,12,0,0"/>
               <CheckBox x:Name="CastBuffsDuringWalkBack" Tag="castBuffsDuringWalkBack" Content="Cast buffs while walk-back" Click="Option_Click"/>
@@ -148,24 +148,24 @@
           </Border>
 
           <!-- Resurrection -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Automated resurrection" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Select the skill and when it may be used again." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
+              <TextBlock Text="Select the skill and when it may be used again." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
               <ComboBox x:Name="ResurrectionSkill" DisplayMemberPath="DisplayText" SelectedValuePath="Id" SelectionChanged="Skill_SelectionChanged" Tag="resurrection"/>
               <CheckBox x:Name="AcceptResurrection" Tag="acceptResurrection" Content="Auto accept resurrection" Click="Option_Click" Margin="0,12,0,0"/>
               <CheckBox x:Name="ResurrectPartyMembers" Tag="resurrectPartyMembers" Content="Auto resurrect party members" Click="Option_Click"/>
               <Grid Margin="0,8,0,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Margin="0,0,6,0">
-                  <TextBlock Text="Delay (1–300 sec)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5"/>
+                  <TextBlock Text="Delay (1–300 sec)" Foreground="#AAB8CE" FontSize="12" Margin="0,0,0,5"/>
                   <DockPanel>
                     <TextBox x:Name="ResDelay" Width="70" TextAlignment="Right" Margin="0,0,6,0"/>
                     <Button Content="Save" Padding="10,7" Tag="resDelaySeconds" Click="Number_Click"/>
                   </DockPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                  <TextBlock Text="Radius (1–100)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5"/>
+                  <TextBlock Text="Radius (1–100)" Foreground="#AAB8CE" FontSize="12" Margin="0,0,0,5"/>
                   <DockPanel>
                     <TextBox x:Name="ResRadius" Width="70" TextAlignment="Right" Margin="0,0,6,0"/>
                     <Button Content="Save" Padding="10,7" Tag="resRadius" Click="Number_Click"/>
@@ -176,15 +176,15 @@
           </Border>
 
           <!-- Mastery -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Mastery update" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Automatically spend skill points on one mastery." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
+              <TextBlock Text="Automatically spend skill points on one mastery." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
               <CheckBox x:Name="AutoLearnMastery" Tag="autoLearnMastery" Content="Enable automatic mastery update" Click="Option_Click"/>
               <CheckBox x:Name="LearnMasteryWhenBotStopped" Tag="learnMasteryWhenBotStopped" Content="Increase even if bot is stopped" Click="Option_Click"/>
               <ComboBox x:Name="LearnMastery" DisplayMemberPath="DisplayText" SelectedValuePath="Id" SelectionChanged="Skill_SelectionChanged" Tag="mastery" Margin="0,6,0,10"/>
               <DockPanel>
-                <TextBlock Text="Gap (0–9)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Text="Gap (0–9)" Foreground="#AAB8CE" FontSize="12" VerticalAlignment="Center"/>
                 <TextBox x:Name="MasteryGap" Width="70" TextAlignment="Right" Margin="8,0,6,0"/>
                 <Button Content="Save" Padding="10,7" Tag="masteryGap" Click="Number_Click"/>
               </DockPanel>
@@ -192,36 +192,36 @@
           </Border>
 
           <!-- Advanced -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Advanced setup" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Teleport skill and visibility options." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
+              <TextBlock Text="Teleport skill and visibility options." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
               <CheckBox x:Name="UseTeleportSkill" Tag="useTeleportSkill" Content="Use teleport skill" Click="Option_Click"/>
               <ComboBox x:Name="TeleportSkill" DisplayMemberPath="DisplayText" SelectedValuePath="Id" SelectionChanged="Skill_SelectionChanged" Tag="teleport" Margin="0,6,0,8"/>
             </StackPanel>
           </Border>
 
           <!-- Active buffs -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Active buffs" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Live buffs and item perks on this character." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
+              <TextBlock Text="Live buffs and item perks on this character." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,12"/>
               <ListBox x:Name="ActiveBuffs" MaxHeight="240" MinHeight="100" ItemTemplate="{StaticResource SkillTemplate}"/>
-              <TextBlock x:Name="ActiveBuffStatus" Text="No active buffs." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="2,8,0,0"/>
+              <TextBlock x:Name="ActiveBuffStatus" Text="No active buffs." Foreground="#93A5C1" FontSize="11" Margin="2,8,0,0"/>
             </StackPanel>
           </Border>
         </WrapPanel>
       </ContentControl>
 
-      <Border x:Name="DisconnectedPanel" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="16" Margin="0,0,0,14" Visibility="Collapsed">
+      <Border x:Name="DisconnectedPanel" Background="#141E2C" CornerRadius="12" Padding="16" Margin="0,0,0,14" Visibility="Collapsed">
         <StackPanel>
-          <TextBlock Text="Skills bridge unavailable" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
-          <TextBlock x:Name="DisconnectedText" Text="Install the matching full bot update, then reopen this profile." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+          <TextBlock Text="Skills bridge unavailable" FontWeight="SemiBold" Foreground="#FCA5A5"/>
+          <TextBlock x:Name="DisconnectedText" Text="Install the matching full bot update, then reopen this profile." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
         </StackPanel>
       </Border>
 
-      <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" Padding="12,10">
-        <TextBlock x:Name="Result" Text="Waiting for the Skills bridge…" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+      <Border Background="#101A2A" CornerRadius="10" Padding="12,10">
+        <TextBlock x:Name="Result" Text="Waiting for the Skills bridge…" Foreground="#AFC0D7" FontSize="12" TextWrapping="Wrap"/>
       </Border>
     </StackPanel>
   </ScrollViewer>

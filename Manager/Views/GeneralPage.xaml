@@ -3,28 +3,28 @@
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
   <UserControl.Resources>
-    <Style TargetType="TextBox" BasedOn="{StaticResource ModernInput}">
-      <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="CaretBrush" Value="{DynamicResource AccentCyanBrush}"/>
-      <Setter Property="SelectionBrush" Value="{DynamicResource AccentCyanBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0C1422"/>
+      <Setter Property="Foreground" Value="#EAF0FB"/>
+      <Setter Property="CaretBrush" Value="#7DD3FC"/>
+      <Setter Property="SelectionBrush" Value="#2DD4BF"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="10,8"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
-    <Style TargetType="ComboBox" BasedOn="{StaticResource ModernCombo}">
-      <Setter Property="Background" Value="{DynamicResource CanvasBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}"/>
+    <Style TargetType="ComboBox">
+      <Setter Property="Background" Value="#0C1422"/>
+      <Setter Property="Foreground" Value="#EAF0FB"/>
+      <Setter Property="BorderBrush" Value="#2A3950"/>
       <Setter Property="Padding" Value="8,6"/>
     </Style>
-    <Style TargetType="CheckBox" BasedOn="{StaticResource ModernCheckBox}">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#DCE6F5"/>
       <Setter Property="Margin" Value="0,7,0,7"/>
     </Style>
-    <Style TargetType="RadioButton" BasedOn="{StaticResource ModernRadio}">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#DCE6F5"/>
       <Setter Property="Margin" Value="0,6,0,6"/>
     </Style>
   </UserControl.Resources>
@@ -33,34 +33,34 @@
     <StackPanel Margin="18,18,18,90" MaxWidth="1120" HorizontalAlignment="Stretch">
       <Grid Margin="0,0,0,14">
         <StackPanel>
-          <TextBlock Text="ACCOUNT SETTINGS" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
-          <TextBlock Text="General" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,3"/>
-          <TextBlock x:Name="ProfileLabel" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          <TextBlock Text="ACCOUNT SETTINGS" Foreground="#7F93B2" FontSize="11" FontWeight="SemiBold"/>
+          <TextBlock Text="General" FontSize="30" FontWeight="SemiBold" Foreground="#F4F7FC" Margin="0,4,0,3"/>
+          <TextBlock x:Name="ProfileLabel" Foreground="#9AABC5" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-          <Border x:Name="StateBadge" Background="{DynamicResource DangerSurfaceBrush}" CornerRadius="18" Padding="10,5" Margin="0,0,8,0">
+          <Border x:Name="StateBadge" Background="#2A1822" CornerRadius="14" Padding="10,5" Margin="0,0,8,0">
             <StackPanel Orientation="Horizontal">
-              <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="{DynamicResource DangerBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-              <TextBlock x:Name="StateText" Text="CONNECTING" Foreground="{DynamicResource DangerBrush}" FontSize="10" FontWeight="SemiBold"/>
+              <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="#F87171" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock x:Name="StateText" Text="CONNECTING" Foreground="#FCA5A5" FontSize="10" FontWeight="SemiBold"/>
             </StackPanel>
           </Border>
           <Button Content="Original bot" Padding="14,8" Click="Original_Click" ToolTip="Open the full original interface for this profile"/>
         </StackPanel>
       </Grid>
 
-      <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="18" Margin="0,0,0,14">
+      <Border Background="#131E2E" CornerRadius="14" Padding="18" Margin="0,0,0,14">
         <StackPanel>
           <Grid Margin="0,0,0,12">
             <StackPanel>
               <TextBlock Text="Game client" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Launch and control the client for this profile only." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,0"/>
+              <TextBlock Text="Launch and control the client for this profile only." Foreground="#93A5C1" FontSize="12" Margin="0,4,0,0"/>
             </StackPanel>
-            <TextBlock x:Name="SessionText" Text="Waiting for client state…" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"/>
+            <TextBlock x:Name="SessionText" Text="Waiting for client state…" Foreground="#9AABC5" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"/>
           </Grid>
           <WrapPanel>
             <Button x:Name="StartClientButton" Content="Start client" Padding="16,9" Margin="0,0,8,8" Click="Action_Click" Tag="startClient" IsEnabled="False"/>
             <Button x:Name="StartClientlessButton" Content="Start clientless" Padding="16,9" Margin="0,0,8,8" Click="Action_Click" Tag="startClientless" IsEnabled="False"/>
-            <Button x:Name="KillClientButton" Content="Kill client" Padding="16,9" Margin="0,0,8,8" Click="Action_Click" Tag="killClient" IsEnabled="False" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" Foreground="{DynamicResource DangerBrush}"/>
+            <Button x:Name="KillClientButton" Content="Kill client" Padding="16,9" Margin="0,0,8,8" Click="Action_Click" Tag="killClient" IsEnabled="False" Background="#2A1822" BorderBrush="#63313E" Foreground="#FF9AA5"/>
             <Button x:Name="DisconnectButton" Content="Disconnect" Padding="16,9" Margin="0,0,8,8" Click="Action_Click" Tag="disconnect" IsEnabled="False"/>
             <Button x:Name="GoClientlessButton" Content="Go clientless" Padding="16,9" Margin="0,0,8,8" Click="Action_Click" Tag="goClientless" IsEnabled="False"/>
             <Button x:Name="VisibilityButton" Content="Hide client" Padding="16,9" Margin="0,0,8,8" Click="Action_Click" Tag="toggleClient" IsEnabled="False"/>
@@ -71,12 +71,12 @@
       <ContentControl x:Name="ContentPanel" IsEnabled="False" Opacity="0.55">
         <WrapPanel>
           <!-- Client & session -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Client &amp; session" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Installation, launch behavior and recovery" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,16"/>
+              <TextBlock Text="Installation, launch behavior and recovery" Foreground="#93A5C1" FontSize="12" Margin="0,4,0,16"/>
 
-              <TextBlock Text="Silkroad executable" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <TextBlock Text="Silkroad executable" Foreground="#AAB8CE" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
               <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*"/>
@@ -87,9 +87,9 @@
                 <Button Content="Browse…" Grid.Column="1" Margin="6,0,0,0" Padding="10,8" Click="Browse_Click"/>
                 <Button x:Name="ApplyPathButton" Content="Apply" Grid.Column="2" Margin="6,0,0,0" Padding="10,8" Click="ApplyPath_Click"/>
               </Grid>
-              <TextBlock x:Name="PathStatus" Text="Waiting for path…" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="2,5,0,14"/>
+              <TextBlock x:Name="PathStatus" Text="Waiting for path…" Foreground="#93A5C1" FontSize="11" Margin="2,5,0,14"/>
 
-              <TextBlock Text="Client version" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <TextBlock Text="Client version" Foreground="#AAB8CE" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
               <ComboBox x:Name="ClientType" SelectionChanged="ClientType_SelectionChanged" IsEnabled="False"/>
 
               <CheckBox x:Name="HideClient" Tag="hideClient" Content="Hide game client on start" Click="Option_Click"/>
@@ -99,17 +99,17 @@
           </Border>
 
           <!-- Automated login -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Automated login" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Account selection and connection timing" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,12"/>
+              <TextBlock Text="Account selection and connection timing" Foreground="#93A5C1" FontSize="12" Margin="0,4,0,12"/>
 
               <CheckBox x:Name="AutoLogin" Tag="autoLogin" Content="Enable automated login" Click="Option_Click"/>
 
-              <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" Padding="12" Margin="0,6,0,12">
+              <Border Background="#101A2A" CornerRadius="10" Padding="12" Margin="0,6,0,12">
                 <StackPanel>
-                  <TextBlock Text="Account &amp; character" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                  <TextBlock Text="Credentials and saved-account management stay in Original bot. No passwords or captcha values are sent through the bridge." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,8"/>
+                  <TextBlock Text="Account &amp; character" FontWeight="SemiBold" Foreground="#DCE6F5"/>
+                  <TextBlock Text="Credentials and saved-account management stay in Original bot. No passwords or captcha values are sent through the bridge." Foreground="#93A5C1" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,8"/>
                   <Button Content="Manage in Original bot" Padding="12,7" HorizontalAlignment="Left" Click="Original_Click"/>
                 </StackPanel>
               </Border>
@@ -125,7 +125,7 @@
                 <StackPanel Grid.Column="0" Margin="0,0,12,10">
                   <CheckBox x:Name="LoginDelayEnabled" Tag="loginDelayEnabled" Content="Enable login delay" Click="Option_Click"/>
                   <DockPanel>
-                    <TextBlock Text="Seconds (1–60)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="Seconds (1–60)" Foreground="#AAB8CE" FontSize="12" VerticalAlignment="Center"/>
                     <TextBox x:Name="LoginDelay" Width="70" TextAlignment="Right" Margin="8,0,6,0"/>
                     <Button Content="Save" Padding="10,7" Tag="loginDelay" Click="Number_Click"/>
                   </DockPanel>
@@ -133,7 +133,7 @@
                 <StackPanel Grid.Column="1" Margin="0,0,0,10">
                   <CheckBox x:Name="WaitAfterDcEnabled" Tag="waitAfterDcEnabled" Content="Wait after disconnect" Click="Option_Click"/>
                   <DockPanel>
-                    <TextBlock Text="Minutes (1–10)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="Minutes (1–10)" Foreground="#AAB8CE" FontSize="12" VerticalAlignment="Center"/>
                     <TextBox x:Name="WaitAfterDc" Width="70" TextAlignment="Right" Margin="8,0,6,0"/>
                     <Button Content="Save" Padding="10,7" Tag="waitAfterDc" Click="Number_Click"/>
                   </DockPanel>
@@ -143,25 +143,25 @@
           </Border>
 
           <!-- Bot startup -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Bot startup" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Behavior after entering the game" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,12"/>
+              <TextBlock Text="Behavior after entering the game" Foreground="#93A5C1" FontSize="12" Margin="0,4,0,12"/>
               <CheckBox x:Name="StartBot" Tag="startBot" Content="Start bot automatically after login" Click="Option_Click"/>
               <CheckBox x:Name="UseReturn" Tag="useReturnScroll" Content="Use return scroll" Click="Option_Click"/>
             </StackPanel>
           </Border>
 
           <!-- Queue -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#172335" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Queue &amp; alerts" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="Server pending window and notifications" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,12"/>
+              <TextBlock Text="Server pending window and notifications" Foreground="#93A5C1" FontSize="12" Margin="0,4,0,12"/>
               <CheckBox x:Name="QueueLogs" Tag="queueLogs" Content="Enable pending queue logs" Click="Option_Click"/>
               <CheckBox x:Name="HidePending" Tag="hidePending" Content="Automatically hide pending window" Click="Option_Click"/>
               <CheckBox x:Name="QueueNotification" Tag="queueNotification" Content="Enable queue notification" Click="Option_Click"/>
               <DockPanel Margin="0,4,0,10">
-                <TextBlock Text="Notify when people left ≤" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Text="Notify when people left ≤" Foreground="#AAB8CE" FontSize="12" VerticalAlignment="Center"/>
                 <TextBox x:Name="QueueLeft" Width="70" TextAlignment="Right" Margin="8,0,6,0"/>
                 <Button Content="Save" Padding="10,7" Tag="queueLeft" Click="Number_Click"/>
               </DockPanel>
@@ -173,26 +173,26 @@
           </Border>
 
           <!-- Sensitive fallback -->
-          <Border Width="500" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,14,14">
+          <Border Width="500" Background="#141E2C" CornerRadius="14" Padding="20" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Still in Original bot" FontSize="18" FontWeight="SemiBold"/>
-              <TextBlock Text="These controls are intentionally not migrated yet:" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,5,0,10"/>
-              <TextBlock Text="• Saved accounts, passwords and secondary passwords&#x0a;• Static captcha text&#x0a;• Sound notification editor" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="19"/>
+              <TextBlock Text="These controls are intentionally not migrated yet:" Foreground="#93A5C1" FontSize="12" Margin="0,5,0,10"/>
+              <TextBlock Text="• Saved accounts, passwords and secondary passwords&#x0a;• Static captcha text&#x0a;• Sound notification editor" Foreground="#AFC0D7" FontSize="12" TextWrapping="Wrap" LineHeight="19"/>
               <Button Content="Open Original bot" Padding="12,8" Margin="0,12,0,0" HorizontalAlignment="Left" Click="Original_Click"/>
             </StackPanel>
           </Border>
         </WrapPanel>
       </ContentControl>
 
-      <Border x:Name="DisconnectedPanel" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="16" Margin="0,0,0,14" Visibility="Collapsed">
+      <Border x:Name="DisconnectedPanel" Background="#141E2C" CornerRadius="12" Padding="16" Margin="0,0,0,14" Visibility="Collapsed">
         <StackPanel>
-          <TextBlock Text="General bridge unavailable" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
-          <TextBlock x:Name="DisconnectedText" Text="Install the matching full bot update, then reopen this profile." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+          <TextBlock Text="General bridge unavailable" FontWeight="SemiBold" Foreground="#FCA5A5"/>
+          <TextBlock x:Name="DisconnectedText" Text="Install the matching full bot update, then reopen this profile." Foreground="#93A5C1" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
         </StackPanel>
       </Border>
 
-      <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" Padding="12,10">
-        <TextBlock x:Name="Result" Text="Waiting for the General bridge…" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+      <Border Background="#101A2A" CornerRadius="10" Padding="12,10">
+        <TextBlock x:Name="Result" Text="Waiting for the General bridge…" Foreground="#AFC0D7" FontSize="12" TextWrapping="Wrap"/>
       </Border>
     </StackPanel>
   </ScrollViewer>

@@ -89,7 +89,7 @@ namespace OasisBot.Manager.Views
             var bottingTime = all.FirstOrDefault(statistic => statistic.name == "BottingTime");
             BottingTimeText.Text = bottingTime?.value ?? "—";
             BotStateText.Text = value.botRunning ? "Running" : "Stopped";
-            BotStateText.Foreground = new SolidColorBrush(value.botRunning ? Color.FromRgb(0x34, 0xD3, 0x99) : Color.FromRgb(0xFB, 0xBF, 0x24));
+            BotStateText.Foreground = new SolidColorBrush(value.botRunning ? Color.FromRgb(0x6D, 0xEE, 0xA6) : Color.FromRgb(0xFD, 0xBA, 0x74));
             StatisticsStatus.Text = value.playerReady
                 ? $"{active.Length} active • Session {value.sessionId} • Updated {DateTimeOffset.FromUnixTimeMilliseconds(value.timestamp).ToLocalTime():HH:mm:ss}"
                 : "Enter the game to start collecting Statistics.";
@@ -125,17 +125,17 @@ namespace OasisBot.Manager.Views
         public void SetResult(string value, bool isError = false)
         {
             Result.Text = value ?? string.Empty;
-            Result.Foreground = new SolidColorBrush(isError ? Color.FromRgb(0xFB, 0x71, 0x85) : Color.FromRgb(0xA7, 0xB7, 0xD0));
+            Result.Foreground = new SolidColorBrush(isError ? Color.FromRgb(0xFC, 0xA5, 0xA5) : Color.FromRgb(0xAF, 0xC0, 0xD7));
         }
 
         private void SetConnectionState(bool connected, bool working, string state, string detail)
         {
-            StatusDot.Background = new SolidColorBrush(!connected ? Color.FromRgb(0xFB, 0xBF, 0x24)
-                : state == "ATTENTION" ? Color.FromRgb(0xFB, 0x71, 0x85)
+            StatusDot.Background = new SolidColorBrush(!connected ? Color.FromRgb(0xF5, 0x9E, 0x0B)
+                : state == "ATTENTION" ? Color.FromRgb(0xFB, 0x71, 0x71)
                 : working ? Color.FromRgb(0xFB, 0xBF, 0x24) : Color.FromRgb(0x34, 0xD3, 0x99));
             ConnectionText.Text = state;
-            ConnectionText.Foreground = new SolidColorBrush(state == "ATTENTION" ? Color.FromRgb(0xFB, 0x71, 0x85)
-                : connected ? Color.FromRgb(0x34, 0xD3, 0x99) : Color.FromRgb(0xFB, 0xBF, 0x24));
+            ConnectionText.Foreground = new SolidColorBrush(state == "ATTENTION" ? Color.FromRgb(0xFC, 0xA5, 0xA5)
+                : connected ? Color.FromRgb(0x7D, 0xF2, 0xC0) : Color.FromRgb(0xFC, 0xD3, 0x4D));
             ConnectionDetail.Text = detail;
         }
 
