@@ -19,10 +19,15 @@ namespace OasisBot.Manager
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
         [DllImport("user32.dll", SetLastError = true)] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
         [DllImport("user32.dll")] static extern IntPtr GetWindowDpiAwarenessContext(IntPtr hwnd);
+        [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+        [DllImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool AttachThreadInput(uint first, uint second, bool attach);
         [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] static extern bool AreDpiAwarenessContextsEqual(IntPtr first, IntPtr second);
         [DllImport("user32.dll")] static extern bool MoveWindow(IntPtr hwnd, int x, int y, int width, int height, bool repaint);
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int command);
         private readonly Dictionary<string, Process> processes = new Dictionary<string, Process>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, IntPtr> embeddedWindows = new Dictionary<string, IntPtr>(StringComparer.OrdinalIgnoreCase);
+        private uint attachedBotThread;
         private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
         private readonly string botDir = ProfileService.GetBotDirectory();
         private readonly DispatcherTimer statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
@@ -33,6 +38,8 @@ namespace OasisBot.Manager
         public MainWindow()
         {
             InitializeComponent();
+            Activated += (sender, args) => UpdateInputAttachment();
+            Deactivated += (sender, args) => DetachInput();
             RefreshProfiles();
             statusTimer.Tick += StatusTimer_Tick;
             statusTimer.Start();
@@ -104,7 +111,9 @@ namespace OasisBot.Manager
                 void ResizeBot() { if (!panel.IsDisposed) MoveWindow(hwnd, 0, 0, panel.ClientSize.Width, panel.ClientSize.Height, true); }
                 panel.Resize += (s, args) => ResizeBot();
                 ResizeBot(); ShowWindow(hwnd, 5);
+                embeddedWindows[profile] = hwnd;
                 Message.Text = "Embedded " + profile + ". The original bot controls are inside its tab.";
+                UpdateInputAttachment();
             }
             catch (Exception ex) { Message.Text = "Could not start profile: " + ex.Message; }
             finally { OpenProfileButton.IsEnabled = true; }
@@ -112,7 +121,37 @@ namespace OasisBot.Manager
         private void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (e.Source == Tabs && AccountStatus != null)
+            {
                 AccountStatus.Text = "Checking account status…";
+                UpdateInputAttachment();
+            }
+        }
+
+        // WinFormsHost does not automatically share keyboard focus with a foreign
+        // process. Attach only the selected bot's input queue while we are active.
+        private void UpdateInputAttachment()
+        {
+            if (closing || !IsActive || !(Tabs.SelectedItem is TabItem selected) ||
+                !(selected.Tag is string profile) || !embeddedWindows.TryGetValue(profile, out var window))
+            {
+                DetachInput();
+                return;
+            }
+            uint thread = GetWindowThreadProcessId(window, out _);
+            if (thread == attachedBotThread && thread != 0) return;
+            DetachInput();
+            if (thread == 0) return;
+            if (AttachThreadInput(GetCurrentThreadId(), thread, true))
+                attachedBotThread = thread;
+            else
+                Message.Text = "Could not connect keyboard focus to the bot (Windows error " + Marshal.GetLastWin32Error() + ").";
+        }
+
+        private void DetachInput()
+        {
+            if (attachedBotThread == 0) return;
+            AttachThreadInput(GetCurrentThreadId(), attachedBotThread, false);
+            attachedBotThread = 0;
         }
 
         private async void StatusTimer_Tick(object sender, EventArgs e)
@@ -180,6 +219,7 @@ namespace OasisBot.Manager
         {
             closing = true;
             statusTimer.Stop();
+            DetachInput();
             // Restore windows before the hosting controls are destroyed. Bots keep running independently.
             foreach (var entry in originalStyles) { SetParent(entry.Key, IntPtr.Zero); SetWindowLong(entry.Key, -16, entry.Value); ShowWindow(entry.Key, 5); }
         }
