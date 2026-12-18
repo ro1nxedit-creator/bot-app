@@ -10,6 +10,7 @@ namespace RSBot.Statistics
         public void Initialize()
         {
             CalculatorRegistry.Initialize();
+            StatisticsBridgeIntegration.Register();
         }
 
         public void OnLoadCharacter() { }

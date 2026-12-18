@@ -16,7 +16,7 @@ namespace OasisBot.Manager.Services
     /// </summary>
     public class BridgeClient
     {
-        public const int RequiredProtocolVersion = 9;
+        public const int RequiredProtocolVersion = 10;
         private readonly int _port;
         private readonly string _host = "127.0.0.1";
 
@@ -112,6 +112,9 @@ namespace OasisBot.Manager.Services
         public Task<BridgeResponse> SetMapViewAsync(string profile, int pid, int viewType) => SendAsync("setMapView", profile: profile, expectedPid: pid, number: viewType);
         public Task<BridgeResponse> GetMapImageAsync(string profile, int pid) => SendAsync("getMapImage", profile: profile, expectedPid: pid);
         public Task<BridgeResponse> MapActionAsync(string profile, int pid, string action, float x = 0, float y = 0, string frameToken = null) => SendAsync("mapAction", name: action, message: frameToken, profile: profile, expectedPid: pid, x: x, y: y);
+        public Task<BridgeResponse> GetStatisticsAsync(string profile, int pid) => SendAsync("getStatistics", profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SetStatisticsAsync(string profile, int pid, string name, bool value) => SendAsync("setStatistics", name: name, profile: profile, expectedPid: pid, value: value);
+        public Task<BridgeResponse> StatisticsActionAsync(string profile, int pid, string action, string statisticName = null) => SendAsync("statisticsAction", name: action, message: statisticName, profile: profile, expectedPid: pid);
         public Task<BridgeResponse> PingAsync() => SendAsync("ping");
         public Task<BridgeResponse> GetStatusAsync() => SendAsync("getStatus");
         public Task<BridgeResponse> StartBotAsync() => SendAsync("startBot");

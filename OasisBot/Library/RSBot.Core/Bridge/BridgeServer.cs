@@ -596,6 +596,31 @@ namespace RSBot.Core.Bridge
                         if (mapActionError != null) return new BridgeResponse { ok = false, error = mapActionError };
                         return MapResponse();
 
+                    case BridgeCommands.GetStatistics:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (StatisticsBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Statistics plugin unavailable" };
+                        return StatisticsResponse();
+
+                    case BridgeCommands.SetStatistics:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (!req.value.HasValue || StatisticsBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Value or Statistics plugin unavailable" };
+                        var statisticsOptionError = StatisticsBridge.SetOption(req.name, req.value.Value);
+                        if (statisticsOptionError != null) return new BridgeResponse { ok = false, error = statisticsOptionError };
+                        return StatisticsResponse();
+
+                    case BridgeCommands.StatisticsAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || StatisticsBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Statistics plugin unavailable" };
+                        var statisticsActionError = StatisticsBridge.RunAction(req.name, req.message ?? string.Empty);
+                        if (statisticsActionError != null) return new BridgeResponse { ok = false, error = statisticsActionError };
+                        return StatisticsResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -691,6 +716,16 @@ namespace RSBot.Core.Bridge
                 status = BuildStatus(),
                 map = MapBridge.GetState?.Invoke(),
                 mapImage = mapImage
+            };
+        }
+
+        private static BridgeResponse StatisticsResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                statistics = StatisticsBridge.GetState?.Invoke()
             };
         }
 

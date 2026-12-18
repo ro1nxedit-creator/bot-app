@@ -8,7 +8,7 @@ namespace RSBot.Core.Bridge
 {
     public static class BridgeProtocol
     {
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
     }
 
     /// <summary>
@@ -75,6 +75,9 @@ namespace RSBot.Core.Bridge
         public const string SetMapView = "setMapView";
         public const string GetMapImage = "getMapImage";
         public const string MapAction = "mapAction";
+        public const string GetStatistics = "getStatistics";
+        public const string SetStatistics = "setStatistics";
+        public const string StatisticsAction = "statisticsAction";
         public const string Shutdown = "shutdown";
     }
 
@@ -630,6 +633,44 @@ namespace RSBot.Core.Bridge
         public string lastActionMessage { get; set; }
     }
 
+    public class StatisticInfo
+    {
+        public string name { get; set; }
+        public string label { get; set; }
+        public string group { get; set; }
+        public string updateType { get; set; }
+        public string valueFormat { get; set; }
+        public string value { get; set; }
+        public bool active { get; set; }
+    }
+
+    public class StatisticsSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public string character { get; set; }
+        public string sessionId { get; set; }
+        public long sessionStartedAt { get; set; }
+        public long timestamp { get; set; }
+        public bool SPPerHour { get; set; }
+        public bool ItemsPerHour { get; set; }
+        public bool KillsPerHour { get; set; }
+        public bool GoldPerHour { get; set; }
+        public bool EXPPerHour { get; set; }
+        public bool SPGained { get; set; }
+        public bool ItemsPicked { get; set; }
+        public bool LevelUps { get; set; }
+        public bool Kills { get; set; }
+        public bool GoldGained { get; set; }
+        public bool EXPGained { get; set; }
+        public bool Deaths { get; set; }
+        public bool BottingTime { get; set; }
+        public StatisticInfo[] statistics { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class InventoryContainerInfo
     {
         public int index { get; set; }
@@ -710,6 +751,7 @@ namespace RSBot.Core.Bridge
         public MapSettings map { get; set; }
         public string mapImage { get; set; }
         public string mapFrameToken { get; set; }
+        public StatisticsSettings statistics { get; set; }
         public Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }

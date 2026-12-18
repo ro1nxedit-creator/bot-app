@@ -19,6 +19,7 @@
             <ui:Button x:Name="InventoryButton" Content="Inventory" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Inventory_Click" />
             <ui:Button x:Name="ItemsButton" Content="Items" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Items_Click" />
             <ui:Button x:Name="MapButton" Content="Map" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Map_Click" />
+            <ui:Button x:Name="StatisticsButton" Content="Statistics" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Margin="0,0,0,6" Click="Statistics_Click" />
             <ui:Button x:Name="OriginalButton" Content="Original bot" Appearance="Primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,10" Click="Original_Click" />
           </StackPanel>
           <Border DockPanel.Dock="Bottom" Background="#19283B" CornerRadius="10" Padding="12" VerticalAlignment="Bottom">

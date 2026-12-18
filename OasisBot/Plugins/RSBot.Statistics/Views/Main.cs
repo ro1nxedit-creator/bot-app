@@ -4,6 +4,7 @@ using System.Linq;
 using System.Timers;
 using System.Windows.Forms;
 using RSBot.Core;
+using RSBot.Core.Bridge;
 using RSBot.Statistics.Stats;
 using RSBot.Statistics.Stats.Calculators;
 using SDUI.Controls;
@@ -18,6 +19,7 @@ public partial class Main : DoubleBufferedControl
     ///     The initial reset
     /// </summary>
     private bool _initialReset = true;
+    private bool _loadingSettings;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="Main" /> class.
@@ -25,6 +27,33 @@ public partial class Main : DoubleBufferedControl
     public Main()
     {
         InitializeComponent();
+        StatisticsBridge.RefreshView = RefreshFromBridge;
+    }
+
+    /// <summary>
+    ///     Refreshes the original view after a Manager mutation without writing
+    ///     settings back while controls are being hydrated.
+    /// </summary>
+    public void RefreshFromBridge()
+    {
+        if (InvokeRequired)
+        {
+            Invoke(new Action(RefreshFromBridge));
+            return;
+        }
+        if (_initialReset)
+            return;
+
+        _loadingSettings = true;
+        try
+        {
+            LoadSettings();
+        }
+        finally
+        {
+            _loadingSettings = false;
+        }
+        PopulateStatisticsList();
     }
 
     /// <summary>
@@ -32,57 +61,65 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private void LoadSettings()
     {
-        foreach (var check in panelLiveFilters.Controls.OfType<CheckBox>())
+        _loadingSettings = true;
+        try
         {
-            switch(check.Name)
+            foreach (var check in panelLiveFilters.Controls.OfType<CheckBox>())
             {
-                case "SPPerHour":
-                    check.Checked = PlayerConfig.Profile.Statistics.SPPerHour;
-                    break;
-                case "ItemsPerHour":
-                    check.Checked = PlayerConfig.Profile.Statistics.ItemsPerHour;
-                    break;
-                case "KillsPerHour":
-                    check.Checked = PlayerConfig.Profile.Statistics.KillsPerHour;
-                    break;
-                case "GoldPerHour":
-                    check.Checked = PlayerConfig.Profile.Statistics.GoldPerHour;
-                    break;
-                case "EXPPerHour":
-                    check.Checked = PlayerConfig.Profile.Statistics.EXPPerHour;
-                    break;
+                switch (check.Name)
+                {
+                    case "SPPerHour":
+                        check.Checked = PlayerConfig.Profile.Statistics.SPPerHour;
+                        break;
+                    case "ItemsPerHour":
+                        check.Checked = PlayerConfig.Profile.Statistics.ItemsPerHour;
+                        break;
+                    case "KillsPerHour":
+                        check.Checked = PlayerConfig.Profile.Statistics.KillsPerHour;
+                        break;
+                    case "GoldPerHour":
+                        check.Checked = PlayerConfig.Profile.Statistics.GoldPerHour;
+                        break;
+                    case "EXPPerHour":
+                        check.Checked = PlayerConfig.Profile.Statistics.EXPPerHour;
+                        break;
+                }
+            }
+
+            foreach (var check in panelStaticFilters.Controls.OfType<CheckBox>())
+            {
+                switch (check.Name)
+                {
+                    case "SPGained":
+                        check.Checked = PlayerConfig.Profile.Statistics.SPGained;
+                        break;
+                    case "ItemsPicked":
+                        check.Checked = PlayerConfig.Profile.Statistics.ItemsPicked;
+                        break;
+                    case "LevelUps":
+                        check.Checked = PlayerConfig.Profile.Statistics.LevelUps;
+                        break;
+                    case "Kills":
+                        check.Checked = PlayerConfig.Profile.Statistics.Kills;
+                        break;
+                    case "GoldGained":
+                        check.Checked = PlayerConfig.Profile.Statistics.GoldGained;
+                        break;
+                    case "EXPGained":
+                        check.Checked = PlayerConfig.Profile.Statistics.EXPGained;
+                        break;
+                    case "Deaths":
+                        check.Checked = PlayerConfig.Profile.Statistics.Deaths;
+                        break;
+                    case "BottingTime":
+                        check.Checked = PlayerConfig.Profile.Statistics.BottingTime;
+                        break;
+                }
             }
         }
-
-        foreach (var check in panelStaticFilters.Controls.OfType<CheckBox>())
+        finally
         {
-            switch(check.Name)
-            {
-                case "SPGained":
-                    check.Checked = PlayerConfig.Profile.Statistics.SPGained;
-                    break;
-                case "ItemsPicked":
-                    check.Checked = PlayerConfig.Profile.Statistics.ItemsPicked;
-                    break;
-                case "LevelUps":
-                    check.Checked = PlayerConfig.Profile.Statistics.LevelUps;
-                    break;
-                case "Kills":
-                    check.Checked = PlayerConfig.Profile.Statistics.Kills;
-                    break;
-                case "GoldGained":
-                    check.Checked = PlayerConfig.Profile.Statistics.GoldGained;
-                    break;
-                case "EXPGained":
-                    check.Checked = PlayerConfig.Profile.Statistics.EXPGained;
-                    break;
-                case "Deaths":
-                    check.Checked = PlayerConfig.Profile.Statistics.Deaths;
-                    break;
-                case "BottingTime":
-                    check.Checked = PlayerConfig.Profile.Statistics.BottingTime;
-                    break;
-            }
+            _loadingSettings = false;
         }
     }
 
@@ -91,7 +128,7 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private void SaveSettings()
     {
-        if (_initialReset)
+        if (_initialReset || _loadingSettings)
             return;
 
         foreach (CheckBox check in panelLiveFilters.Controls)
@@ -154,7 +191,7 @@ public partial class Main : DoubleBufferedControl
     private void PopulateFilterList()
     {
         var calculators = CalculatorRegistry.Calculators;
-        calculators.Reverse();
+        calculators = calculators.AsEnumerable().Reverse().ToList();
 
         Invoke(() =>
         {
@@ -227,7 +264,7 @@ public partial class Main : DoubleBufferedControl
             var calculator = (IStatisticCalculator)item?.Tag;
 
             if (calculator != null)
-                item.SubItems[1].Text = string.Format(calculator.ValueFormat, calculator.GetValue());
+                item.SubItems[1].Text = StatisticsBridgeIntegration.SampleForOriginalView(calculator);
         }
     }
 
@@ -277,15 +314,14 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
     private void btnReset_Click(object sender, EventArgs e)
     {
-        foreach (var calculator in CalculatorRegistry.Calculators)
-            calculator.Reset();
+        StatisticsBridgeIntegration.ResetAllFromOriginal();
     }
 
     private void resetToolStripMenuItem_Click(object sender, EventArgs e)
     {
         foreach (ListViewItem lvItem in lvStatistics.SelectedItems)
             if (lvItem.Tag is IStatisticCalculator calculator)
-                calculator.Reset();
+                StatisticsBridgeIntegration.ResetOneFromOriginal(calculator);
     }
 
     /// <summary>
@@ -303,8 +339,7 @@ public partial class Main : DoubleBufferedControl
 
         LoadSettings();
 
-        foreach (var calculator in CalculatorRegistry.Calculators)
-            calculator.Reset();
+        StatisticsBridgeIntegration.EnsureRuntimeForCurrentView();
 
         PopulateStatisticsList();
         _initialReset = false;

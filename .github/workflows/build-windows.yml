@@ -43,7 +43,7 @@ jobs:
       - name: Verify package contents
         shell: pwsh
         run: |
-          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots', 'OasisBot/Build/RSBot.Core.dll', 'OasisBot/Build/Data/Plugins/RSBot.General.dll', 'OasisBot/Build/Data/Plugins/RSBot.Skills.dll', 'OasisBot/Build/Data/Plugins/RSBot.Protection.dll', 'OasisBot/Build/Data/Plugins/RSBot.Party.dll', 'OasisBot/Build/Data/Plugins/RSBot.Inventory.dll', 'OasisBot/Build/Data/Plugins/RSBot.Items.dll', 'OasisBot/Build/Data/Plugins/RSBot.Map.dll', 'OasisBot/Build/Data/Bots/RSBot.Training.dll')
+          $required = @('OasisBot/Build/OasisBot.exe', 'OasisBot/Build/OasisBot-Manager.exe', 'OasisBot/Build/XigncodeHost.exe', 'OasisBot/Build/Data/Plugins', 'OasisBot/Build/Data/Bots', 'OasisBot/Build/RSBot.Core.dll', 'OasisBot/Build/Data/Plugins/RSBot.General.dll', 'OasisBot/Build/Data/Plugins/RSBot.Skills.dll', 'OasisBot/Build/Data/Plugins/RSBot.Protection.dll', 'OasisBot/Build/Data/Plugins/RSBot.Party.dll', 'OasisBot/Build/Data/Plugins/RSBot.Inventory.dll', 'OasisBot/Build/Data/Plugins/RSBot.Items.dll', 'OasisBot/Build/Data/Plugins/RSBot.Map.dll', 'OasisBot/Build/Data/Plugins/RSBot.Statistics.dll', 'OasisBot/Build/Data/Bots/RSBot.Training.dll')
           foreach ($path in $required) {
             if (-not (Test-Path $path)) { throw "Missing package component: $path" }
           }
@@ -56,6 +56,7 @@ jobs:
           New-Item -ItemType Directory -Force general-update/Data/Plugins, general-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* general-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll general-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll general-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll general-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll general-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Inventory.dll general-update/Data/Plugins/ -Force
@@ -75,6 +76,7 @@ jobs:
           New-Item -ItemType Directory -Force training-update/Data/Bots, training-update/Data/Plugins | Out-Null
           Copy-Item manager-publish/* training-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll training-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll training-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll training-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll training-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Inventory.dll training-update/Data/Plugins/ -Force
@@ -94,6 +96,7 @@ jobs:
           New-Item -ItemType Directory -Force skills-update/Data/Plugins, skills-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* skills-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll skills-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll skills-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll skills-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll skills-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Inventory.dll skills-update/Data/Plugins/ -Force
@@ -113,6 +116,7 @@ jobs:
           New-Item -ItemType Directory -Force protection-update/Data/Plugins, protection-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* protection-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll protection-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll protection-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll protection-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll protection-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Inventory.dll protection-update/Data/Plugins/ -Force
@@ -132,6 +136,7 @@ jobs:
           New-Item -ItemType Directory -Force party-update/Data/Plugins, party-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* party-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll party-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll party-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll party-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll party-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Inventory.dll party-update/Data/Plugins/ -Force
@@ -151,6 +156,7 @@ jobs:
           New-Item -ItemType Directory -Force inventory-update/Data/Plugins, inventory-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* inventory-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll inventory-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll inventory-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll inventory-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll inventory-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Inventory.dll inventory-update/Data/Plugins/ -Force
@@ -170,6 +176,7 @@ jobs:
           New-Item -ItemType Directory -Force items-update/Data/Plugins, items-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* items-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll items-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll items-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll items-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll items-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll items-update/Data/Plugins/ -Force
@@ -189,6 +196,7 @@ jobs:
           New-Item -ItemType Directory -Force map-update/Data/Plugins, map-update/Data/Bots | Out-Null
           Copy-Item manager-publish/* map-update/ -Recurse -Force
           Copy-Item OasisBot/Build/RSBot.Core.dll map-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll map-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll map-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll map-update/Data/Plugins/ -Force
           Copy-Item OasisBot/Build/Data/Plugins/RSBot.Skills.dll map-update/Data/Plugins/ -Force
@@ -201,6 +209,26 @@ jobs:
         with:
           name: OasisBot-Map-Update
           path: map-update/
+          if-no-files-found: error
+      - name: Prepare small Statistics update
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force statistics-update/Data/Plugins, statistics-update/Data/Bots | Out-Null
+          Copy-Item manager-publish/* statistics-update/ -Recurse -Force
+          Copy-Item OasisBot/Build/RSBot.Core.dll statistics-update/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Statistics.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.General.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Skills.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Protection.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Party.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Inventory.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Items.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Plugins/RSBot.Map.dll statistics-update/Data/Plugins/ -Force
+          Copy-Item OasisBot/Build/Data/Bots/RSBot.Training.dll statistics-update/Data/Bots/ -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OasisBot-Statistics-Update
+          path: statistics-update/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:

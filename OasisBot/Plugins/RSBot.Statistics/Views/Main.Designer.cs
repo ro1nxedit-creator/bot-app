@@ -16,6 +16,7 @@
             if (disposing && (components != null))
             {
                 components.Dispose();
+                RSBot.Core.Bridge.StatisticsBridge.RefreshView = null;
             }
             base.Dispose(disposing);
         }

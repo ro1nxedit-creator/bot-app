@@ -6,9 +6,9 @@ namespace OasisBot.Manager.Tests;
 public class BridgeContractTests
 {
     [Fact]
-    public void Protocol_version_is_v9()
+    public void Protocol_version_is_v10()
     {
-        Assert.Equal(9, BridgeProtocol.CurrentVersion);
+        Assert.Equal(10, BridgeProtocol.CurrentVersion);
     }
 
     [Theory]

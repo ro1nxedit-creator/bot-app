@@ -375,6 +375,7 @@ namespace OasisBot.Manager.Models
         public MapSettings map { get; set; }
         public string mapImage { get; set; }
         public string mapFrameToken { get; set; }
+        public StatisticsSettings statistics { get; set; }
         public System.Collections.Generic.Dictionary<string, string> skillIcons { get; set; }
         public bool ok { get; set; }
         public string error { get; set; }
@@ -430,6 +431,44 @@ namespace OasisBot.Manager.Models
 
 namespace OasisBot.Manager.Models
 {
+    public class StatisticInfo
+    {
+        public string name { get; set; }
+        public string label { get; set; }
+        public string group { get; set; }
+        public string updateType { get; set; }
+        public string valueFormat { get; set; }
+        public string value { get; set; }
+        public bool active { get; set; }
+    }
+
+    public class StatisticsSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public string character { get; set; }
+        public string sessionId { get; set; }
+        public long sessionStartedAt { get; set; }
+        public long timestamp { get; set; }
+        public bool SPPerHour { get; set; }
+        public bool ItemsPerHour { get; set; }
+        public bool KillsPerHour { get; set; }
+        public bool GoldPerHour { get; set; }
+        public bool EXPPerHour { get; set; }
+        public bool SPGained { get; set; }
+        public bool ItemsPicked { get; set; }
+        public bool LevelUps { get; set; }
+        public bool Kills { get; set; }
+        public bool GoldGained { get; set; }
+        public bool EXPGained { get; set; }
+        public bool Deaths { get; set; }
+        public bool BottingTime { get; set; }
+        public StatisticInfo[] statistics { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class InventoryContainerInfo
     {
         public int index { get; set; }
