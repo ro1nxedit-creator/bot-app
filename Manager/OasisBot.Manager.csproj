@@ -27,6 +27,7 @@
     <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/MapBridgeContract.cs" Link="Contracts/MapBridgeContract.cs" />
     <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/StatisticsBridgeContract.cs" Link="Contracts/StatisticsBridgeContract.cs" />
     <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/ChatBridgeContract.cs" Link="Contracts/ChatBridgeContract.cs" />
+    <Compile Include="../OasisBot/Library/RSBot.Core/Bridge/LogBridgeContract.cs" Link="Contracts/LogBridgeContract.cs" />
   </ItemGroup>
 
 </Project>

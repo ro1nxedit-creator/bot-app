@@ -17,6 +17,8 @@
             {
                 components.Dispose();
             }
+            if (disposing && ReferenceEquals(RSBot.Core.Bridge.LogBridge.RefreshView, new System.Action(RefreshFromBridge)))
+                RSBot.Core.Bridge.LogBridge.RefreshView = null;
             base.Dispose(disposing);
         }
 
@@ -103,6 +105,7 @@
             checkNormal.TabIndex = 6;
             checkNormal.Text = "Normal";
             checkNormal.UseVisualStyleBackColor = false;
+            checkNormal.CheckedChanged += checkFilter_CheckedChanged;
             // 
             // checkError
             // 
@@ -119,6 +122,7 @@
             checkError.TabIndex = 3;
             checkError.Text = "Error";
             checkError.UseVisualStyleBackColor = false;
+            checkError.CheckedChanged += checkFilter_CheckedChanged;
             // 
             // checkWarning
             // 
@@ -135,6 +139,7 @@
             checkWarning.TabIndex = 4;
             checkWarning.Text = "Warning";
             checkWarning.UseVisualStyleBackColor = false;
+            checkWarning.CheckedChanged += checkFilter_CheckedChanged;
             // 
             // checkDebug
             // 
@@ -151,6 +156,7 @@
             checkDebug.TabIndex = 5;
             checkDebug.Text = "Debug";
             checkDebug.UseVisualStyleBackColor = false;
+            checkDebug.CheckedChanged += checkFilter_CheckedChanged;
             // 
             // txtLog
             // 

@@ -646,6 +646,31 @@ namespace RSBot.Core.Bridge
                         if (chatActionError != null) return new BridgeResponse { ok = false, error = chatActionError };
                         return ChatResponse();
 
+                    case BridgeCommands.GetLog:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (LogBridge.GetState == null)
+                            return new BridgeResponse { ok = false, error = "Log plugin unavailable" };
+                        return LogResponse();
+
+                    case BridgeCommands.SetLog:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || !req.value.HasValue || LogBridge.SetOption == null)
+                            return new BridgeResponse { ok = false, error = "Log option or plugin unavailable" };
+                        var logOptionError = LogBridge.SetOption(req.name, req.value.Value, req.profile);
+                        if (logOptionError != null) return new BridgeResponse { ok = false, error = logOptionError };
+                        return LogResponse();
+
+                    case BridgeCommands.LogAction:
+                        if (!IsExpectedIdentity(req))
+                            return new BridgeResponse { ok = false, error = "Profile or process mismatch" };
+                        if (string.IsNullOrWhiteSpace(req.name) || LogBridge.RunAction == null)
+                            return new BridgeResponse { ok = false, error = "Action or Log plugin unavailable" };
+                        var logActionError = LogBridge.RunAction(req.name, req.profile);
+                        if (logActionError != null) return new BridgeResponse { ok = false, error = logActionError };
+                        return LogResponse();
+
                     case BridgeCommands.GetLogs:
                         lock (_logLock)
                         {
@@ -679,6 +704,16 @@ namespace RSBot.Core.Bridge
         {
             return req.expectedPid == System.Diagnostics.Process.GetCurrentProcess().Id &&
                 string.Equals(req.profile, ProfileManager.SelectedProfile, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static BridgeResponse LogResponse()
+        {
+            return new BridgeResponse
+            {
+                ok = true,
+                status = BuildStatus(),
+                log = LogBridge.GetState?.Invoke()
+            };
         }
 
         private static BridgeResponse GeneralResponse()

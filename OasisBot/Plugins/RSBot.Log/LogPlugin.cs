@@ -12,6 +12,7 @@ namespace RSBot.Log
         {
             Instance = this;
             Manager = new LogManager();
+            LogBridgeIntegration.Register();
         }
 
         public void OnLoadCharacter() { }

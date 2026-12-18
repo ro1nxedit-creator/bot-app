@@ -11,6 +11,8 @@ namespace RSBot.Log.Views;
 [ToolboxItem(false)]
 public partial class Main : DoubleBufferedControl
 {
+    private bool _loadingSettings;
+
     /// <summary>
     ///     Initializes a new instance of the <see cref="Main" /> class.
     /// </summary>
@@ -18,8 +20,8 @@ public partial class Main : DoubleBufferedControl
     {
         InitializeComponent();
         LoadConfig();
-
         EventManager.SubscribeEvent("OnAddLog", new Action<string, LogLevel>(AppendLog));
+        RSBot.Core.Bridge.LogBridge.RefreshView = RefreshFromBridge;
 
         if (!Kernel.Debug)
         {
@@ -29,6 +31,7 @@ public partial class Main : DoubleBufferedControl
             checkWarning.Visible = false;
             checkDebug.Visible = false;
         }
+        UpdateBridgeFilters();
     }
 
     /// <summary>
@@ -83,7 +86,9 @@ public partial class Main : DoubleBufferedControl
     /// </summary>
     private void LoadConfig()
     {
-        checkEnabled.Checked = GlobalConfig.Profile.Bot.EnableLog;
+        _loadingSettings = true;
+        try { checkEnabled.Checked = GlobalConfig.Profile.Bot.EnableLog; }
+        finally { _loadingSettings = false; }
     }
 
     /// <summary>
@@ -93,7 +98,43 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
     private void checkEnabled_CheckedChanged(object sender, EventArgs e)
     {
+        if (_loadingSettings) return;
         GlobalConfig.Profile.Bot.EnableLog = checkEnabled.Checked;
+        GlobalConfig.Save();
+        UpdateBridgeFilters();
+    }
+
+    private void checkFilter_CheckedChanged(object sender, EventArgs e)
+    {
+        if (_loadingSettings) return;
+        UpdateBridgeFilters();
+    }
+
+    private void UpdateBridgeFilters()
+    {
+        LogBridgeIntegration.SetFiltersFromView(checkEnabled.Checked, checkNormal.Checked,
+            checkDebug.Checked, checkWarning.Checked, checkError.Checked);
+    }
+
+    public void RefreshFromBridge()
+    {
+        if (IsDisposed || Disposing) return;
+        var filters = LogBridgeIntegration.GetFilters();
+        _loadingSettings = true;
+        try
+        {
+            checkEnabled.Checked = filters.Enabled;
+            checkNormal.Checked = filters.Normal;
+            checkDebug.Checked = filters.Debug && Kernel.Debug;
+            checkWarning.Checked = filters.Warning;
+            checkError.Checked = filters.Error;
+        }
+        finally { _loadingSettings = false; }
+    }
+
+    public void ClearFromBridge()
+    {
+        if (!IsDisposed && !Disposing) txtLog.Text = string.Empty;
     }
 
     /// <summary>
@@ -103,6 +144,6 @@ public partial class Main : DoubleBufferedControl
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
     private void btnReset_Click(object sender, EventArgs e)
     {
-        txtLog.Text = string.Empty;
+        LogBridgeIntegration.ClearFromOriginal();
     }
 }

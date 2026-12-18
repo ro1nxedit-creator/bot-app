@@ -42,6 +42,7 @@ namespace OasisBot.Manager
         private readonly Dictionary<string, MapPage> mapPages = new Dictionary<string, MapPage>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, StatisticsPage> statisticsPages = new Dictionary<string, StatisticsPage>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ChatPage> chatPages = new Dictionary<string, ChatPage>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, LogPage> logPages = new Dictionary<string, LogPage>(StringComparer.OrdinalIgnoreCase);
         private string currentPage = "original";
         private readonly Dictionary<string, int> generalRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> generalRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -65,6 +66,8 @@ namespace OasisBot.Manager
         private readonly HashSet<string> statisticsRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int> chatRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> chatRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> logRevisions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> logRequests = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private bool dashboardMode;
         private readonly Dictionary<IntPtr, int> originalStyles = new Dictionary<IntPtr, int>();
         private readonly string botDir = ProfileService.GetBotDirectory();
@@ -189,6 +192,12 @@ namespace OasisBot.Manager
                 chat.RefreshRequested += () => RefreshChatNow(profile);
                 chat.OriginalRequested += () => SetPage("original");
                 chatPages[profile] = chat;
+                var log = new LogPage(profile) { Visibility = currentPage == "log" ? Visibility.Visible : Visibility.Collapsed };
+                log.OptionRequested += (name, value) => SetLogOption(profile, name, value);
+                log.ActionRequested += action => SetLogAction(profile, action);
+                log.RefreshRequested += () => RefreshLogNow(profile);
+                log.OriginalRequested += () => SetPage("original");
+                logPages[profile] = log;
                 botHosts[profile] = host;
                 dashboards[profile] = dashboard;
                 var content = new Grid();
@@ -204,6 +213,7 @@ namespace OasisBot.Manager
                 content.Children.Add(map);
                 content.Children.Add(statistics);
                 content.Children.Add(chat);
+                content.Children.Add(log);
                 var tab = new TabItem { Header = profile, Content = content, Tag = profile };
                 Tabs.Items.Add(tab); Tabs.SelectedItem = tab;
                 Message.Text = "Starting " + profile + "… wait for OasisBot to finish loading.";
@@ -319,6 +329,7 @@ namespace OasisBot.Manager
                     if (currentPage == "map") mapPages[profile].SetSettings(null);
                     if (currentPage == "statistics") statisticsPages[profile].SetSettings(null);
                     if (currentPage == "chat") chatPages[profile].SetSettings(null);
+                    if (currentPage == "log") logPages[profile].SetSettings(null);
                     return;
                 }
                 int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
@@ -336,6 +347,7 @@ namespace OasisBot.Manager
                     if (currentPage == "map") mapPages[profile].SetSettings(null);
                     if (currentPage == "statistics") statisticsPages[profile].SetSettings(null);
                     if (currentPage == "chat") chatPages[profile].SetSettings(null);
+                    if (currentPage == "log") logPages[profile].SetSettings(null);
                     return;
                 }
                 var response = await new BridgeClient(port).GetStatusAsync();
@@ -357,6 +369,7 @@ namespace OasisBot.Manager
                     if (currentPage == "map") mapPages[profile].SetSettings(null);
                     if (currentPage == "statistics") statisticsPages[profile].SetSettings(null);
                     if (currentPage == "chat") chatPages[profile].SetSettings(null);
+                    if (currentPage == "log") logPages[profile].SetSettings(null);
                     return;
                 }
                 if (status.protocolVersion < BridgeClient.RequiredProtocolVersion)
@@ -373,6 +386,7 @@ namespace OasisBot.Manager
                     if (currentPage == "map") mapPages[profile].SetSettings(null);
                     if (currentPage == "statistics") statisticsPages[profile].SetSettings(null);
                     if (currentPage == "chat") chatPages[profile].SetSettings(null);
+                    if (currentPage == "log") logPages[profile].SetSettings(null);
                     return;
                 }
                 if (currentPage == "general") await RefreshGeneral(profile, process, port, selected);
@@ -392,6 +406,8 @@ namespace OasisBot.Manager
                 if (currentPage == "map") await RefreshMap(profile, process, port, selected);
                 if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
                 if (currentPage == "statistics") await RefreshStatistics(profile, process, port, selected);
+                if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+                if (currentPage == "log") await RefreshLog(profile, process, port, selected);
                 if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
                 if (currentPage == "chat") await RefreshChat(profile, process, port, selected);
                 if (closing || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
@@ -416,6 +432,7 @@ namespace OasisBot.Manager
                     if (currentPage == "map") mapPages[profile].SetSettings(null);
                     if (currentPage == "statistics") statisticsPages[profile].SetSettings(null);
                     if (currentPage == "chat") chatPages[profile].SetSettings(null);
+                    if (currentPage == "log") logPages[profile].SetSettings(null);
                 }
             }
             finally { polling = false; }
@@ -432,6 +449,7 @@ namespace OasisBot.Manager
         private void Map_Click(object sender, RoutedEventArgs e) => SetPage("map");
         private void Statistics_Click(object sender, RoutedEventArgs e) => SetPage("statistics");
         private void Chat_Click(object sender, RoutedEventArgs e) => SetPage("chat");
+        private void Log_Click(object sender, RoutedEventArgs e) => SetPage("log");
         private void Original_Click(object sender, RoutedEventArgs e) => SetPage("original");
         private void SetPage(string page)
         {
@@ -448,6 +466,7 @@ namespace OasisBot.Manager
             MapButton.Appearance = page == "map" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             StatisticsButton.Appearance = page == "statistics" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             ChatButton.Appearance = page == "chat" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
+            LogButton.Appearance = page == "log" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             OriginalButton.Appearance = page == "original" ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
             DetachInput();
             foreach (var item in botHosts) item.Value.Visibility = page == "original" ? Visibility.Visible : Visibility.Collapsed;
@@ -462,6 +481,7 @@ namespace OasisBot.Manager
             foreach (var item in mapPages) item.Value.Visibility = page == "map" ? Visibility.Visible : Visibility.Collapsed;
             foreach (var item in statisticsPages) item.Value.Visibility = page == "statistics" ? Visibility.Visible : Visibility.Collapsed;
             foreach (var item in chatPages) item.Value.Visibility = page == "chat" ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var item in logPages) item.Value.Visibility = page == "log" ? Visibility.Visible : Visibility.Collapsed;
             UpdateInputAttachment();
         }
 
@@ -483,7 +503,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetClientTypes(reply.clientTypes);
@@ -616,7 +636,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -654,7 +674,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.training);
@@ -794,7 +814,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -831,7 +851,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.skills);
@@ -969,7 +989,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -1006,7 +1026,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.protection);
@@ -1097,7 +1117,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -1134,7 +1154,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.party);
@@ -1249,7 +1269,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -1286,7 +1306,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.inventory);
@@ -1372,7 +1392,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
 
@@ -1409,7 +1429,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.items);
@@ -1518,7 +1538,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
                 page.SetBusy(false);
@@ -1555,7 +1575,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.map);
@@ -1663,7 +1683,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
                 page.SetBusy(false);
@@ -1699,7 +1719,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.statistics);
@@ -1777,7 +1797,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
                 page.SetBusy(false);
@@ -1793,6 +1813,91 @@ namespace OasisBot.Manager
                 statisticsRequests.Remove(profile);
                 page.SetBusy(false);
             }
+        }
+
+        private async Task RefreshLog(string profile, Process process, int port, TabItem selected)
+        {
+            var page = logPages[profile];
+            if (logRequests.Contains(profile)) return;
+            logRevisions.TryGetValue(profile, out var revision);
+            var reply = await new BridgeClient(port).GetLogAsync(profile, process.Id);
+            logRevisions.TryGetValue(profile, out var currentRevision);
+            if (closing || currentPage != "log" || logRequests.Contains(profile) || revision != currentRevision || !ReferenceEquals(Tabs.SelectedItem, selected)) return;
+            if (reply?.ok != true || reply.log == null || reply.status?.pid != process.Id ||
+                !string.Equals(reply.status?.profile, profile, StringComparison.OrdinalIgnoreCase))
+            {
+                page.SetSettings(null);
+                page.SetResult("Log bridge unavailable. Install the matching full bot update.", true);
+                return;
+            }
+            if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+            {
+                page.SetSettings(null);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
+                return;
+            }
+            page.SetSettings(reply.log);
+        }
+
+        private async void RefreshLogNow(string profile)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteLogRequest(profile, port => new BridgeClient(port).GetLogAsync(profile, pid), "Log refreshed for " + profile + ".");
+        }
+
+        private async void SetLogOption(string profile, string name, bool value)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteLogRequest(profile, port => new BridgeClient(port).SetLogAsync(profile, pid, name, value),
+                name == "enabled" ? (value ? "Original logging enabled for " + profile + "." : "Original logging paused for " + profile + ".") : "Log display filter updated.");
+        }
+
+        private async void SetLogAction(string profile, string action)
+        {
+            int pid = GetProcessId(profile);
+            if (pid == 0) return;
+            await ExecuteLogRequest(profile, port => new BridgeClient(port).LogActionAsync(profile, pid, action),
+                action == "clear" ? "Log history cleared for " + profile + ". Daily files were kept." : "Log refreshed for " + profile + ".");
+        }
+
+        private async Task ExecuteLogRequest(string profile, Func<int, Task<BridgeResponse>> request, string successMessage)
+        {
+            if (!logPages.TryGetValue(profile, out var page) || !processes.TryGetValue(profile, out var process)) return;
+            if (!logRequests.Add(profile)) return;
+            logRevisions.TryGetValue(profile, out var revision);
+            logRevisions[profile] = revision + 1;
+            page.SetBusy(true);
+            try
+            {
+                if (process.HasExited) { page.SetSettings(null); page.SetResult("Bot process exited.", true); return; }
+                int port = ProfileService.ReadBridgePort(botDir, profile, process.Id);
+                if (port == 0) { page.SetSettings(null); page.SetResult("Bridge unavailable for " + profile + ".", true); return; }
+                var result = await request(port);
+                if (result?.ok != true || result.log == null || result.status == null)
+                {
+                    page.SetResult("Could not complete the request: " + (result?.error ?? "no response"), true);
+                    return;
+                }
+                if (result.status.pid != process.Id || !string.Equals(result.status.profile, profile, StringComparison.OrdinalIgnoreCase))
+                {
+                    page.SetSettings(null);
+                    page.SetResult("Response identity mismatch. Check the original bot window.", true);
+                    return;
+                }
+                if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
+                {
+                    page.SetSettings(null);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
+                    return;
+                }
+                page.SetBusy(false);
+                page.SetSettings(result.log);
+                page.SetResult(successMessage);
+            }
+            catch (Exception ex) { page.SetResult("Could not complete the request: " + ex.Message, true); }
+            finally { logRequests.Remove(profile); page.SetBusy(false); }
         }
 
         private async Task RefreshChat(string profile, Process process, int port, TabItem selected)
@@ -1813,7 +1918,7 @@ namespace OasisBot.Manager
             if (reply.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
             {
                 page.SetSettings(null);
-                page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                 return;
             }
             page.SetSettings(reply.chat);
@@ -1891,7 +1996,7 @@ namespace OasisBot.Manager
                 if (result.status.protocolVersion < BridgeClient.RequiredProtocolVersion)
                 {
                     page.SetSettings(null);
-                    page.SetResult("This Manager requires bridge protocol v11. Install the matching full bot update.", true);
+                    page.SetResult("This Manager requires bridge protocol v12. Install the matching full bot update.", true);
                     return;
                 }
                 page.SetBusy(false);

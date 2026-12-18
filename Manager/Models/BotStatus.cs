@@ -383,6 +383,7 @@ namespace OasisBot.Manager.Models
         public BotStatus status { get; set; }
         public string[] botbases { get; set; }
         public string[] logs { get; set; }
+        public LogSettings log { get; set; }
         public string[] clientTypes { get; set; }
     }
 
@@ -433,6 +434,35 @@ namespace OasisBot.Manager.Models
 
 namespace OasisBot.Manager.Models
 {
+    public class LogEntryInfo
+    {
+        public long sequence { get; set; }
+        public long timestamp { get; set; }
+        public string level { get; set; }
+        public string message { get; set; }
+        public string text { get; set; }
+    }
+
+    public class LogSettings
+    {
+        public bool profileLoaded { get; set; }
+        public bool playerReady { get; set; }
+        public bool botRunning { get; set; }
+        public bool debugMode { get; set; }
+        public bool enabled { get; set; }
+        public bool normal { get; set; }
+        public bool debug { get; set; }
+        public bool warning { get; set; }
+        public bool error { get; set; }
+        public string character { get; set; }
+        public string logDirectory { get; set; }
+        public int totalCount { get; set; }
+        public bool truncated { get; set; }
+        public LogEntryInfo[] entries { get; set; }
+        public string lastActionError { get; set; }
+        public string lastActionMessage { get; set; }
+    }
+
     public class ChatMessageInfo
     {
         public long sequence { get; set; }

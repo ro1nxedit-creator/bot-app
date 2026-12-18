@@ -16,7 +16,7 @@ namespace OasisBot.Manager.Services
     /// </summary>
     public class BridgeClient
     {
-        public const int RequiredProtocolVersion = 11;
+        public const int RequiredProtocolVersion = 12;
         private readonly int _port;
         private readonly string _host = "127.0.0.1";
 
@@ -124,6 +124,9 @@ namespace OasisBot.Manager.Services
         public Task<BridgeResponse> StopBotAsync() => SendAsync("stopBot");
         public Task<BridgeResponse> GetBotbasesAsync() => SendAsync("getBotbases");
         public Task<BridgeResponse> SetBotbaseAsync(string name) => SendAsync("setBotbase", name: name);
+        public Task<BridgeResponse> GetLogAsync(string profile, int pid) => SendAsync("getLog", profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> SetLogAsync(string profile, int pid, string name, bool value) => SendAsync("setLog", name: name, value: value, profile: profile, expectedPid: pid);
+        public Task<BridgeResponse> LogActionAsync(string profile, int pid, string action) => SendAsync("logAction", name: action, profile: profile, expectedPid: pid);
         public Task<BridgeResponse> GetLogsAsync() => SendAsync("getLogs");
         public Task<BridgeResponse> ShutdownAsync() => SendAsync("shutdown");
     }
