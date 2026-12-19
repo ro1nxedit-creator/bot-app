@@ -198,7 +198,7 @@
                   <DataTemplate>
                     <Grid Margin="0,0,0,7">
                       <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Foreground="#DCE6F5"/>
-                      <ComboBox Width="180" HorizontalAlignment="Right" SelectedValuePath="Tag" SelectedValue="{Binding Behavior, Mode=TwoWay}" SelectionChanged="Avoidance_SelectionChanged" Tag="{Binding Key}">
+                      <ComboBox Width="180" HorizontalAlignment="Right" SelectedValuePath="Tag" SelectedValue="{Binding Behavior, Mode=OneWay}" SelectionChanged="Avoidance_SelectionChanged" Tag="{Binding Key}">
                         <ComboBoxItem Content="No custom behavior" Tag="none"/>
                         <ComboBoxItem Content="Avoid" Tag="avoid"/>
                         <ComboBoxItem Content="Prefer" Tag="prefer"/>

@@ -7,6 +7,17 @@ namespace OasisBot.Manager.Tests;
 public class TrainingInputValidatorTests
 {
     [Theory]
+    [InlineData("none", "none", false)]
+    [InlineData("avoid", "AVOID", false)]
+    [InlineData("none", "avoid", true)]
+    [InlineData(null, "avoid", false)]
+    [InlineData("none", null, false)]
+    public void Avoidance_only_saves_real_changes(string current, string selected, bool expected)
+    {
+        Assert.Equal(expected, TrainingInputValidator.IsNewAvoidanceSelection(current, selected));
+    }
+
+    [Theory]
     [InlineData("0", true)]
     [InlineData("-12.5", true)]
     [InlineData("192.25", true)]

@@ -292,7 +292,14 @@ namespace OasisBot.Manager.Views
 
         private void Avoidance_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (updating || !available || busy || sender is not ComboBox combo || combo.Tag is not string key || combo.SelectedValue is not string behavior)
+            if (updating || !available || busy || last?.profileLoaded != true ||
+                sender is not ComboBox combo || combo.Tag is not string key ||
+                combo.DataContext is not TrainingAvoidanceInfo row || combo.SelectedValue is not string behavior ||
+                !TrainingInputValidator.IsNewAvoidanceSelection(row.Behavior, behavior))
+                return;
+            // Data templates may raise SelectionChanged while being created or refreshed.
+            // Only a focused/open control can represent an explicit user selection.
+            if (!combo.IsKeyboardFocusWithin && !combo.IsDropDownOpen)
                 return;
             AvoidanceRequested?.Invoke(key, behavior);
         }

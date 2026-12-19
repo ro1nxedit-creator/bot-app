@@ -6,6 +6,12 @@ namespace OasisBot.Manager.Services
 {
     public static class TrainingInputValidator
     {
+        public static bool IsNewAvoidanceSelection(string current, string selected)
+        {
+            return !string.IsNullOrEmpty(current) && !string.IsNullOrEmpty(selected)
+                && !string.Equals(current, selected, StringComparison.OrdinalIgnoreCase);
+        }
+
         public static bool TryParseCoordinate(string text, out float value)
         {
             return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
