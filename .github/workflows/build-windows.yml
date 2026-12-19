@@ -1,17 +1,5 @@
 name: Build Windows
 on:
-  push:
-    paths:
-      - 'OasisBot/**'
-      - 'Manager/**'
-      - 'tests/**'
-      - '.github/workflows/build-windows.yml'
-  pull_request:
-    paths:
-      - 'OasisBot/**'
-      - 'Manager/**'
-      - 'tests/**'
-      - '.github/workflows/build-windows.yml'
   workflow_dispatch:
 permissions:
   contents: read
